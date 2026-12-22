@@ -1,0 +1,71 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'arogyawell_pari@aaryogyawell.in' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOrderCreate() {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'orderId', 'fullName', 'phone', 'address',
+          'city', 'state', 'pincode', 'packLabel',
+          'quantity', 'amount', 'paymentMethod', 'status'
+        ])
+        && data.orderId is string && data.orderId.size() >= 5 && data.orderId.size() <= 32
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.phone is string && data.phone.matches('^[6-9][0-9]{9}$')
+        && data.address is string && data.address.size() >= 8 && data.address.size() <= 500
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+        && data.pincode is string && data.pincode.matches('^[0-9]{6}$')
+        && data.quantity is number && data.quantity >= 1 && data.quantity <= 20
+        && data.amount is number && data.amount > 0 && data.amount <= 500000
+        && data.status == 'New';
+    }
+
+    // Orders: Customers can ONLY create valid new orders. Nobody except Admin can read/edit/delete.
+    match /orders/{orderId} {
+      allow create: if isValidOrderCreate();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Products: Public catalog read for landing page; Admin-only management.
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Reviews: Public read for landing page; Admin-only management.
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Store settings (announcement, stock count, WhatsApp number, free gift): Public read; Admin write.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin directory: managed only from Firebase Console/CLI.
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

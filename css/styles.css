@@ -1,0 +1,1794 @@
+/* ==========================================================================
+   Aaryogyawell Joint Pain Oil — Mobile-First Landing Page Stylesheet
+   Palette matched to reference design (Ice-blue outer, Navy, Orange, Gold)
+   ========================================================================== */
+
+:root {
+  --lm-bg: #eef3fa;
+  --lm-card-bg: #ffffff;
+  --lm-soft-tint: #f4f7fc;
+  --lm-gold-tint: #fef9ec;
+  --lm-green-tint: #f6fbf7;
+  --lm-green-border: #cce3d0;
+  --lm-primary: #183264;
+  --lm-primary-deep: #0f2247;
+  --lm-solid-orange: #ea580c;
+  --lm-orange-hover: #c2410c;
+  --lm-secondary: #d38907;
+  --lm-star-yellow: #f59e0b;
+  --lm-accent-green: #15803d;
+  --lm-red: #dc2626;
+  --lm-red-bg: #fef2f2;
+  --lm-red-border: #fecaca;
+  --lm-red-text: #991b1b;
+  --lm-border: #dbe4f0;
+  --lm-text-dark: #0f172a;
+  --lm-text-muted: #475569;
+  --lm-amber-text: #8c5600;
+  --wa-header: #075e54;
+  --wa-bg: #ece5dd;
+  --wa-out: #d9fdd3;
+  --wa-in: #ffffff;
+  --wa-tick: #53bdeb;
+  --font-hindi: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-num: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--lm-bg);
+  color: var(--lm-text-dark);
+  font-family: var(--font-hindi);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Master Centered Column ---------- */
+.page-shell {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--lm-card-bg);
+  border-inline: 1px solid var(--lm-border);
+  box-shadow: 0 10px 36px rgba(15, 34, 71, 0.08);
+  padding-bottom: 92px;
+  position: relative;
+  overflow-x: clip;
+}
+
+@media (max-width: 480px) {
+  .page-shell {
+    border-inline: none;
+    box-shadow: none;
+  }
+}
+
+/* ---------- Top Announcement Strip ---------- */
+.top-strip {
+  background: var(--lm-soft-tint);
+  border-bottom: 2px solid var(--lm-primary);
+  padding: 9px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lm-primary-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.top-strip .brand-pill {
+  background: var(--lm-primary);
+  color: #ffffff;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+
+/* ---------- Hero Banner with Crisp Devanagari Overlays ---------- */
+.hero-banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #e9eff8;
+}
+
+.hero-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero-top-scrim {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 36%;
+  background: linear-gradient(180deg, rgba(15, 34, 71, 0.92) 0%, rgba(15, 34, 71, 0.65) 55%, rgba(15, 34, 71, 0) 100%);
+  pointer-events: none;
+}
+
+.hero-overlay-head {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  text-align: center;
+  color: #ffffff;
+  z-index: 2;
+}
+
+.hero-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--lm-primary-deep);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  margin-bottom: 8px;
+}
+
+.hero-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lm-accent-green);
+}
+
+.hero-overlay-title {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  margin: 0;
+}
+
+.hero-overlay-title span {
+  color: #fde047;
+}
+
+.hero-pills-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--lm-primary);
+  padding: 10px 12px;
+  border-bottom: 3px solid #f59e0b;
+}
+
+.hero-pill {
+  flex: 1;
+  background: #ffffff;
+  border: 1.5px solid #f59e0b;
+  border-radius: 10px;
+  padding: 7px 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+  line-height: 1.22;
+  box-shadow: 0 2px 6px rgba(15, 34, 71, 0.14);
+}
+
+.hero-pill .pill-icon {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 1px;
+}
+
+/* ---------- Generic Section Padding & Headings ---------- */
+.section-pad {
+  padding: 18px 16px;
+  border-top: 8px solid var(--lm-soft-tint);
+}
+
+.hero-pad {
+  padding: 16px;
+  border-top: none;
+}
+
+.hero-h1 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.32;
+  color: #000000;
+}
+
+.section-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--lm-primary-deep);
+  text-align: center;
+}
+
+.section-sub {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lm-text-muted);
+  text-align: center;
+}
+
+/* ---------- Rating Strip ---------- */
+.rating-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--lm-text-dark);
+}
+
+.google-g {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.stars {
+  color: var(--lm-star-yellow);
+  letter-spacing: 1px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.rating-count {
+  color: var(--lm-text-muted);
+  font-weight: 600;
+}
+
+/* ---------- 1mg-Style Benefits Card ---------- */
+.benefits-card {
+  background: var(--lm-green-tint);
+  border: 1px solid var(--lm-green-border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  margin-bottom: 14px;
+}
+
+.benefits-card-title {
+  margin: 0 0 9px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--lm-accent-green);
+}
+
+.benefit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.benefit-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #14532d;
+  line-height: 1.4;
+}
+
+.b-ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #dcfce7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ---------- 3-Column Price Box ---------- */
+.price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  border: 1.5px solid var(--lm-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  margin-bottom: 14px;
+}
+
+.price-col {
+  padding: 10px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+
+.price-col + .price-col {
+  border-left: 1px solid var(--lm-border);
+}
+
+.price-col.active {
+  background: #f0fdf4;
+}
+
+.price-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lm-text-muted);
+  text-transform: uppercase;
+}
+
+.price-mrp {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 700;
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.price-now {
+  font-family: var(--font-num);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+  line-height: 1.1;
+}
+
+.price-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--lm-accent-green);
+  background: #dcfce7;
+  padding: 2px 6px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.price-save {
+  font-family: var(--font-num);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--lm-accent-green);
+}
+
+/* ---------- Prepaid Free Gift Box ---------- */
+.prepaid-gift-box {
+  border: 1.5px solid #eab308;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--lm-gold-tint);
+  margin-bottom: 14px;
+}
+
+.gift-box-head {
+  background: var(--lm-primary);
+  color: #ffffff;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.gift-pill {
+  background: #facc15;
+  color: var(--lm-primary-deep);
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+
+.gift-box-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.gift-thumb-wrap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #fde68a;
+  cursor: zoom-in;
+}
+
+.gift-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gift-corner-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: var(--lm-red);
+  color: #fff;
+  font-family: var(--font-num);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.gift-info h3 {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.gift-info p {
+  margin: 2px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lm-amber-text);
+}
+
+.gift-box-foot {
+  border-top: 1px dashed #eab308;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lm-primary-deep);
+  text-align: center;
+  background: #fffbeb;
+}
+
+/* ---------- FOMO Stock Alert Strip ---------- */
+.stock-alert {
+  background: var(--lm-red-bg);
+  border: 1px solid var(--lm-red-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--lm-red-text);
+  margin-bottom: 12px;
+}
+
+.pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lm-red);
+  flex-shrink: 0;
+  animation: pulseRing 1.4s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(220, 38, 38, 0);
+    transform: scale(1.1);
+  }
+}
+
+/* ---------- Primary Orange CTA Button ---------- */
+.cta-btn {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  background: var(--lm-solid-orange);
+  color: #ffffff;
+  padding: 14px 16px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.32);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.cta-btn:hover {
+  background: var(--lm-orange-hover);
+}
+
+.cta-btn:active {
+  transform: scale(0.985);
+}
+
+.cta-btn-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cta-btn-sub {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.94;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.upi-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--lm-text-muted);
+}
+
+.upi-chip {
+  background: #f8fafc;
+  border: 1px solid var(--lm-border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+}
+
+/* ---------- 2x2 Happy Customer Photo Grid ---------- */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.photo-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--lm-border);
+  background: #f8fafc;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.photo-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.photo-card:hover img {
+  transform: scale(1.03);
+}
+
+.photo-caption {
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--lm-primary-deep);
+  background: #ffffff;
+  border-top: 1px solid var(--lm-border);
+  text-align: center;
+}
+
+/* ---------- 9 Herbs Ingredient Cards ---------- */
+.herb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.herb-card {
+  background: var(--lm-soft-tint);
+  border: 1px solid var(--lm-border);
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.herb-thumb {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 8px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 34, 71, 0.12);
+}
+
+.herb-card h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.herb-card p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lm-text-muted);
+  line-height: 1.4;
+}
+
+/* ---------- Realistic WhatsApp Chat Proof Cards ---------- */
+.wa-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.wa-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: var(--wa-bg);
+  cursor: zoom-in;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  transition: transform 0.18s ease;
+}
+
+.wa-card:hover {
+  transform: translateY(-2px);
+}
+
+.wa-topbar {
+  background: var(--wa-header);
+  color: #ffffff;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wa-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dcf8c6;
+  color: var(--wa-header);
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wa-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.wa-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+}
+
+.wa-status {
+  font-size: 8.5px;
+  opacity: 0.85;
+  line-height: 1.1;
+}
+
+.wa-body {
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  background-image: radial-gradient(rgba(7, 94, 84, 0.06) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+
+.wa-day {
+  align-self: center;
+  background: #e1f2fb;
+  color: #475569;
+  font-size: 8px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.wa-bubble {
+  max-width: 92%;
+  padding: 5px 7px;
+  border-radius: 7px;
+  font-size: 9.5px;
+  line-height: 1.32;
+  color: #111b21;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+  word-break: break-word;
+}
+
+.wa-in {
+  align-self: flex-start;
+  background: var(--wa-in);
+  border-top-left-radius: 2px;
+}
+
+.wa-out {
+  align-self: flex-end;
+  background: var(--wa-out);
+  border-top-right-radius: 2px;
+}
+
+.wa-time {
+  display: block;
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 7.5px;
+  color: #667781;
+  margin-top: 2px;
+}
+
+.wa-tick {
+  color: #34b7f1;
+  font-weight: 900;
+  margin-left: 2px;
+}
+
+.wa-zoom-hint {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 4px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--lm-primary);
+}
+
+/* Modal enlarged WhatsApp chat */
+.lightbox-wa-clone {
+  width: min(92vw, 380px);
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  cursor: default;
+}
+
+.lightbox-wa-clone .wa-topbar {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.lightbox-wa-clone .wa-avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.lightbox-wa-clone .wa-name {
+  font-size: 14.5px;
+}
+
+.lightbox-wa-clone .wa-status {
+  font-size: 11.5px;
+}
+
+.lightbox-wa-clone .wa-body {
+  padding: 14px 12px;
+  gap: 9px;
+}
+
+.lightbox-wa-clone .wa-day {
+  font-size: 11px;
+  padding: 3px 10px;
+}
+
+.lightbox-wa-clone .wa-bubble {
+  font-size: 13.5px;
+  padding: 8px 10px;
+  line-height: 1.42;
+}
+
+.lightbox-wa-clone .wa-time {
+  font-size: 10px;
+}
+
+.lightbox-wa-clone .wa-zoom-hint {
+  display: none;
+}
+
+/* ---------- How To Use Infographic Card ---------- */
+.htu-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--lm-border);
+  background: linear-gradient(180deg, #183264 0%, #0f2247 100%);
+  color: #ffffff;
+  padding: 16px 12px;
+}
+
+.htu-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.htu-badge {
+  display: inline-block;
+  background: #facc15;
+  color: var(--lm-primary-deep);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 5px;
+}
+
+.htu-header h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.htu-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.htu-step {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--lm-text-dark);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.htu-step img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f59e0b;
+  margin-bottom: 6px;
+}
+
+.htu-step-num {
+  display: inline-block;
+  background: var(--lm-primary);
+  color: #fff;
+  font-family: var(--font-num);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+}
+
+.htu-step p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--lm-primary-deep);
+}
+
+.htu-tips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.htu-tip-box {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.htu-tip-box strong {
+  color: #fde047;
+  display: block;
+}
+
+/* ---------- Doctor Highlight Strip ---------- */
+.doctor-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--lm-soft-tint);
+  border: 1px solid var(--lm-border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 14px;
+}
+
+.doctor-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 2.5px solid var(--lm-primary);
+  flex-shrink: 0;
+}
+
+.doctor-strip h4 {
+  margin: 0 0 2px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.doctor-strip p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lm-text-muted);
+  line-height: 1.38;
+}
+
+/* ---------- Specifications Table ---------- */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--lm-border);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.spec-table tr {
+  border-bottom: 1px solid var(--lm-border);
+}
+
+.spec-table tr:last-child {
+  border-bottom: none;
+}
+
+.spec-table th {
+  width: 38%;
+  background: var(--lm-soft-tint);
+  color: var(--lm-primary-deep);
+  text-align: left;
+  padding: 10px 10px;
+  font-weight: 800;
+  vertical-align: top;
+}
+
+.spec-table td {
+  padding: 10px 10px;
+  color: var(--lm-text-dark);
+  font-weight: 600;
+  background: #ffffff;
+}
+
+/* ---------- Customer Reviews ---------- */
+.review-list {
+  display: grid;
+  gap: 12px;
+}
+
+.review-card {
+  border: 1px solid var(--lm-border);
+  border-radius: 12px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.reviewer-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+}
+
+.verified-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lm-accent-green);
+  margin-left: 4px;
+}
+
+.review-text {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--lm-text-dark);
+  line-height: 1.48;
+}
+
+.review-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--lm-border);
+  cursor: zoom-in;
+}
+
+/* ---------- FAQ Accordion ---------- */
+.faq-list {
+  display: grid;
+  gap: 8px;
+}
+
+.faq-item {
+  border: 1px solid var(--lm-border);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--lm-soft-tint);
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: '+';
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--lm-primary);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.faq-item[open] summary::after {
+  content: '−';
+}
+
+.faq-answer {
+  padding: 11px 14px;
+  font-size: 13.5px;
+  color: var(--lm-text-muted);
+  line-height: 1.5;
+  border-top: 1px solid var(--lm-border);
+}
+
+/* ---------- Final Mega Winter Combo Offer Box ---------- */
+.final-offer-box {
+  background: linear-gradient(180deg, #fffdf4 0%, #fef3c7 100%);
+  border: 2px solid #d97706;
+  border-radius: 16px;
+  padding: 16px 14px;
+  text-align: center;
+}
+
+.countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--lm-red);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.countdown-pill .num {
+  background: #ffffff;
+  color: var(--lm-red);
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-weight: 900;
+}
+
+.final-offer-box h2 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.final-offer-box > p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lm-amber-text);
+}
+
+.combo-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.combo-card {
+  background: #ffffff;
+  border: 1.5px solid var(--lm-border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.combo-card.gift {
+  border-color: #eab308;
+}
+
+.combo-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--lm-primary);
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.combo-card.gift .combo-tag {
+  background: #facc15;
+  color: var(--lm-primary-deep);
+}
+
+.combo-card img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  margin: 0 auto 6px;
+}
+
+.combo-card h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+  line-height: 1.25;
+}
+
+.combo-price {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--lm-accent-green);
+}
+
+.combo-price s {
+  color: #64748b;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.trust-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lm-primary-deep);
+}
+
+/* ---------- Customer Order Form Section (Excel/Sheets Sync) ---------- */
+.order-section {
+  background: #f8fbff;
+}
+
+.order-card {
+  background: #ffffff;
+  border: 2px solid var(--lm-primary);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(24, 50, 100, 0.1);
+}
+
+.order-card-head {
+  background: var(--lm-primary);
+  color: #ffffff;
+  padding: 13px 16px;
+  text-align: center;
+}
+
+.order-card-head h2 {
+  margin: 0 0 2px;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.order-card-head p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.92;
+}
+
+.order-form {
+  padding: 15px 14px 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.field-group {
+  display: grid;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+}
+
+.field-group label span.req {
+  color: var(--lm-red);
+}
+
+.field-input, .field-select, .field-textarea {
+  width: 100%;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14.5px;
+  color: var(--lm-text-dark);
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: var(--lm-primary);
+  box-shadow: 0 0 0 3px rgba(24, 50, 100, 0.12);
+}
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field-error {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--lm-red);
+  min-height: 0;
+}
+
+/* Pack / Payment radio cards */
+.option-cards {
+  display: grid;
+  gap: 8px;
+}
+
+.option-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  background: #ffffff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option-card input {
+  accent-color: var(--lm-primary);
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.option-card.selected {
+  border-color: var(--lm-primary);
+  background: #f0f5ff;
+}
+
+.option-card-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.option-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+  line-height: 1.25;
+}
+
+.option-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lm-accent-green);
+}
+
+.option-price {
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+  flex-shrink: 0;
+}
+
+.option-price s {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.order-summary-box {
+  background: var(--lm-soft-tint);
+  border: 1px dashed var(--lm-primary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sum-row.total {
+  border-top: 1px solid #cbd5e1;
+  padding-top: 6px;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.gift-unlocked {
+  color: var(--lm-accent-green);
+  font-weight: 800;
+}
+
+.form-status {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--lm-red);
+}
+
+/* Order Success Card */
+.order-success {
+  display: none;
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.order-success.is-visible {
+  display: block;
+}
+
+.success-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: var(--lm-accent-green);
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+
+.order-success h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.order-success p {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--lm-text-muted);
+}
+
+.order-receipt {
+  background: var(--lm-soft-tint);
+  border: 1px solid var(--lm-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 13px;
+  display: grid;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.wa-confirm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: #16a34a;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.new-order-link {
+  background: none;
+  border: none;
+  color: var(--lm-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  background: var(--lm-primary-deep);
+  color: rgba(255, 255, 255, 0.88);
+  padding: 20px 16px 24px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.site-footer strong {
+  color: #fde047;
+  font-family: var(--font-num);
+  font-size: 15px;
+  letter-spacing: 0.4px;
+}
+
+/* ---------- Dynamic Additional Products Catalog ---------- */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.catalog-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #ffffff;
+  border: 1.5px solid var(--lm-border);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 3px 10px rgba(15, 34, 71, 0.05);
+}
+
+.catalog-card img {
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--lm-border);
+  background: #f8fafc;
+  flex-shrink: 0;
+  cursor: zoom-in;
+}
+
+.catalog-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.catalog-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--lm-accent-green);
+  background: #dcfce7;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.catalog-info h3 {
+  margin: 0 0 2px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+  line-height: 1.25;
+}
+
+.catalog-desc {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--lm-text-muted);
+  line-height: 1.35;
+}
+
+.catalog-buy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.catalog-price {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.catalog-price s {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  margin-right: 4px;
+}
+
+.catalog-buy-btn {
+  border: none;
+  border-radius: 8px;
+  background: var(--lm-solid-orange);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 7px 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.catalog-buy-btn:hover {
+  background: var(--lm-orange-hover);
+}
+
+.footer-disclaimer {
+  margin-top: 10px;
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+/* ---------- Sticky Bottom Dock ---------- */
+.sticky-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 110%);
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-top: 2px solid var(--lm-primary);
+  box-shadow: 0 -6px 24px rgba(15, 34, 71, 0.14);
+  padding: 9px 14px 10px;
+  z-index: 900;
+  transition: transform 0.25s ease;
+}
+
+.sticky-bar.is-visible {
+  transform: translate(-50%, 0);
+}
+
+.sticky-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sticky-mrp {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.sticky-now {
+  font-family: var(--font-num);
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--lm-primary-deep);
+}
+
+.sticky-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--lm-amber-text);
+  background: var(--lm-gold-tint);
+  border: 1px solid #facc15;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.sticky-btn {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: var(--lm-solid-orange);
+  color: #ffffff;
+  padding: 11px;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* ---------- Floating WhatsApp Button ---------- */
+.floating-wa {
+  position: fixed;
+  right: 14px;
+  bottom: 18px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45);
+  z-index: 950;
+  transition: transform 0.2s ease, bottom 0.25s ease, opacity 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .floating-wa {
+    right: max(18px, calc(50% - 308px));
+  }
+}
+
+body.sticky-active .floating-wa {
+  bottom: 112px;
+}
+
+@media (min-width: 640px) {
+  body.sticky-active .floating-wa {
+    bottom: 24px;
+  }
+}
+
+body.in-order-form .floating-wa {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.floating-wa:hover {
+  transform: scale(1.06);
+}
+
+.floating-wa svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- Lightbox Zoom Modal ---------- */
+.lightbox-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 1200;
+}
+
+.lightbox-modal.is-open {
+  display: flex;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-content img {
+  max-width: 92vw;
+  max-height: 84vh;
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+}
