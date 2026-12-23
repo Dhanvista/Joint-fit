@@ -10,6 +10,7 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         request.auth.token.email == 'arogyawell_pari@aaryogyawell.in' ||
+        request.auth.uid == 'LBg1xKrAgYOMNBhmLLkgkDdAOdw1' ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
