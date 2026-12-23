@@ -8,7 +8,7 @@ window.AARYOGYAWELL_CONFIG = {
   productName: "Aaryogyawell Joint Pain Oil",
   productVolume: "100 ml",
 
-  whatsappNumber: "919999999999",
+  whatsappNumber: "917268985553",
   whatsappMessage: "नमस्ते Aaryogyawell टीम, मुझे Joint Pain Oil के बारे में जानकारी / ऑर्डर चाहिए।",
 
   supportEmail: "care@aarogyawell.com",
