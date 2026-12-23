@@ -13,7 +13,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js";
+} from "./firebase-init.js?v=2";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
 

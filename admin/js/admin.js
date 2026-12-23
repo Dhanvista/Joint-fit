@@ -22,7 +22,7 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   updatePassword
-} from "../../js/firebase-init.js";
+} from "../../js/firebase-init.js?v=2";
 
 // ---------- Default Seed Data ----------
 const DEFAULT_PRODUCTS = [
