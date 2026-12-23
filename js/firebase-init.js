@@ -25,7 +25,9 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  sendPasswordResetEmail
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 export const firebaseConfig = {
@@ -59,5 +61,7 @@ export {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  sendPasswordResetEmail
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword
 };

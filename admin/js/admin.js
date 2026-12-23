@@ -19,7 +19,9 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  sendPasswordResetEmail
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword
 } from "../../js/firebase-init.js";
 
 // ---------- Default Seed Data ----------
@@ -110,6 +112,107 @@ const DEFAULT_REVIEWS = [
     sortOrder: 5
   }
 ];
+
+// ---------- Default CMS Content, FAQs & Image Slots ----------
+const IMAGE_SLOTS = [
+  { key: "heroBanner", label: "Hero Main Banner", hint: "Doctor + Product (3:4 portrait)", defaultUrl: "images/hero-banner.jpg", maxSize: 900 },
+  { key: "productBottle", label: "Product Bottle Packshot", hint: "Final Offer Box (1:1)", defaultUrl: "images/product-bottle.jpg", maxSize: 620 },
+  { key: "slipper", label: "Free Gift (Acupressure Slipper)", hint: "Hero & Offer Gift Card", defaultUrl: "images/acupressure-slipper.jpg", maxSize: 620 },
+  { key: "doctorAvatar", label: "Doctor Avatar Photo", hint: "Doctor Consultation Strip", defaultUrl: "images/doctor-avatar.jpg", maxSize: 420 },
+  { key: "customer1", label: "Happy Customer Photo 1", hint: "2×2 Gallery Top-Left", defaultUrl: "images/customer-1.jpg", maxSize: 620 },
+  { key: "customer2", label: "Happy Customer Photo 2", hint: "2×2 Gallery Top-Right", defaultUrl: "images/customer-2.jpg", maxSize: 620 },
+  { key: "customer3", label: "Happy Customer Photo 3", hint: "2×2 Gallery Bottom-Left", defaultUrl: "images/customer-3.jpg", maxSize: 620 },
+  { key: "customer4", label: "Happy Customer Photo 4", hint: "2×2 Gallery Bottom-Right", defaultUrl: "images/customer-4.jpg", maxSize: 620 },
+  { key: "herb1", label: "Herb 1: नीलगिरी व गंधपुरा", hint: "Circular thumbnail", defaultUrl: "images/herb-nilgiri.jpg", maxSize: 420 },
+  { key: "herb2", label: "Herb 2: तिल व एरंड तेल", hint: "Circular thumbnail", defaultUrl: "images/herb-til.jpg", maxSize: 420 },
+  { key: "herb3", label: "Herb 3: लौंग व कपूर तेल", hint: "Circular thumbnail", defaultUrl: "images/herb-clove.jpg", maxSize: 420 },
+  { key: "herb4", label: "Herb 4: सोंठ, निगुंडी व अश्वगंधा", hint: "Circular thumbnail", defaultUrl: "images/herb-ashwagandha.jpg", maxSize: 420 },
+  { key: "step1", label: "How to Use — Step 1", hint: "Pour oil in palm", defaultUrl: "images/step-1-pour.jpg", maxSize: 520 },
+  { key: "step2", label: "How to Use — Step 2", hint: "Apply on joint", defaultUrl: "images/step-2-apply.jpg", maxSize: 520 },
+  { key: "step3", label: "How to Use — Step 3", hint: "5 min gentle massage", defaultUrl: "images/step-3-massage.jpg", maxSize: 520 }
+];
+
+const DEFAULT_CMS = {
+  brandPill: "AARYOGYAWELL",
+  heroBadge: "AARYOGYAWELL • 100% AYURVEDIC",
+  heroLine1: "जोड़ों के पुराने दर्द से पाएं",
+  heroLine2: "गहरा और प्राकृतिक आराम",
+  pill1: "जोड़ों के दर्द में राहत",
+  pill2: "जकड़न और सूजन कम करे",
+  pill3: "चलने-फिरने में सहजता दे",
+  mainHeadline: "Aaryogyawell Joint Pain Oil – घुटनों, कमर और जोड़ों के पुराने दर्द से पाएं गहरा आराम",
+  ratingScore: "4.9",
+  ratingCount: "(25,000+ संतुष्ट ग्राहक)",
+  benefitsTitle: "क्या-क्या फायदे मिलेंगे",
+  benefit1: "घुटनों, कमर व जोड़ों के पुराने दर्द में गहरा आराम",
+  benefit2: "सीढ़ियाँ चढ़ने और उठने-बैठने की जकड़न कम करे",
+  benefit3: "100% आयुर्वेदिक जड़ी-बूटियों के तेलों से तैयार",
+  benefit4: "बिना चिपचिपाहट दर्द वाली जगह पर गहरा असर करे",
+  heroMrp: "₹2,999",
+  heroPrice: "₹2,799",
+  heroPriceTag: "Free Delivery + COD",
+  heroSavings: "₹200 बचत",
+  giftBoxHeader: "★ हर Online Full Payment पर FREE Acupressure Slipper",
+  giftBoxTitle: "FREE Acupressure Slipper",
+  giftBullet1: "✓ एक्यूप्रेशर पॉइंट्स पर आराम",
+  giftBullet2: "✓ बेहतर ब्लड सर्कुलेशन व चलना-फिरना",
+  giftBoxFoot: "हर Online Full Payment पर: ₹999 की Acupressure Slipper FREE!",
+  heroCtaText: "अभी ऑर्डर करें • BUY NOW",
+  heroCtaSub: "Free Delivery • Cash on Delivery उपलब्ध",
+  customersTitle: "हमारे खुश ग्राहक",
+  customersSub: "हजारों लोगों ने पाया जोड़ों के दर्द से आराम (तस्वीर टैप करके ज़ूम करें)",
+  customer1Cap: "घुटनों के दर्द में राहत",
+  customer2Cap: "बुजुर्गों के लिए भरोसेमंद",
+  customer3Cap: "रोज़मर्रा के काम में आसानी",
+  customer4Cap: "सुरक्षित सील-पैक डिलीवरी",
+  herbsTitle: "9 शक्तिशाली आयुर्वेदिक जड़ी-बूटियों का मिश्रण",
+  herbsSub: "बिना किसी साइड-इफ़ेक्ट के गहरा व तेज़ असर",
+  herb1Title: "नीलगिरी व गंधपुरा",
+  herb1Desc: "जोड़ों की सूजन, भारीपन और तेज़ दर्द को शांत करने में मदद करता है।",
+  herb2Title: "तिल व एरंड तेल",
+  herb2Desc: "त्वचा में गहराई तक समाकर जोड़ों को पोषण व हल्की गर्माहट देता है।",
+  herb3Title: "लौंग व कपूर तेल",
+  herb3Desc: "मांसपेशियों के खिंचाव और अकड़न को कम करके आराम पहुँचाता है।",
+  herb4Title: "सोंठ, निगुंडी व अश्वगंधा",
+  herb4Desc: "पुरानी जकड़न को ढीला कर जोड़ों की गतिशीलता बेहतर बनाता है।",
+  htuBadge: "Aaryogyawell Guide",
+  htuTitle: "कैसे इस्तेमाल करें?",
+  step1Text: "थोड़ा सा तेल हथेली पर लें",
+  step2Text: "प्रभावित जोड़ पर लगाएं",
+  step3Text: "5 मिनट हल्की मालिश करें",
+  htuTip1Head: "सुबह / शाम (2 बार)",
+  htuTip1Text: "नियमित रूप से हल्के हाथों से मालिश करें",
+  htuTip2Head: "4–6 हफ्ते लगातार",
+  htuTip2Text: "बेहतर और लंबे आराम के लिए उपयोग करें",
+  doctorTitle: "आयुर्वेदिक विशेषज्ञ मार्गदर्शन",
+  doctorDesc: "ऑर्डर के बाद हमारे अनुभवी आयुर्वेदिक डॉक्टर द्वारा निःशुल्क (Free) परामर्श सुविधा उपलब्ध है।",
+  spec1Key: "उत्पाद का प्रकार (Form)",
+  spec1Val: "आयुर्वेदिक जोड़ों व घुटनों का दर्द निवारक तेल (Herbal Pain Oil — 100 ml)",
+  spec2Key: "मुख्य जड़ी-बूटियाँ (9 Herbs)",
+  spec2Val: "निगुंडी, सोंठ, लौंग, नीलगिरी, तिल तेल, अश्वगंधा, कपूर, गंधपुरा व एरंड",
+  spec3Key: "उपयोग का तरीका",
+  spec3Val: "दिन में 2 बार (सुबह-शाम) प्रभावित स्थान पर 5 मिनट हल्के हाथों से मालिश करें",
+  spec4Key: "प्रमाणन व सहायता",
+  spec4Val: "शुद्ध हर्बल फॉर्मूलेशन • ऑर्डर के बाद आयुर्वेदिक डॉक्टर से फ्री सलाह उपलब्ध",
+  offerTitle: "मेगा विंटर कॉम्बो ऑफर – सीमित समय के लिए",
+  offerDesc: "हर Online Full Payment करने पर पाएं मुख्य उत्पाद के साथ ₹999 की Acupressure Slipper बिल्कुल मुफ्त!",
+  comboMainName: "Aaryogyawell Joint Pain Oil (1 Bottle)",
+  comboGiftName: "Acupressure Health Slipper",
+  comboGiftValue: "₹999",
+  footerBrand: "AARYOGYAWELL",
+  footerDisclaimer: "अस्वीकरण (Disclaimer): यह आयुर्वेदिक उत्पाद बाह्य उपयोग के लिए है और किसी भी बीमारी के निदान, उपचार या रोकथाम का विकल्प नहीं है। परिणाम व्यक्ति-व्यक्ति के अनुसार भिन्न हो सकते हैं। © 2026 Aaryogyawell. सर्वाधिकार सुरक्षित।"
+};
+
+const DEFAULT_FAQS = [
+  { q: "Aaryogyawell Oil किन-किन दर्दों में काम आता है?", a: "यह घुटनों के दर्द, गठिया (Arthritis), साइटिका, कमर दर्द, गर्दन व कंधे की जकड़न और मांसपेशियों के पुराने दर्द में मददगार है।" },
+  { q: "इसे दिन में कितनी बार लगाना चाहिए?", a: "गंभीर दर्द के लिए दिन में 2 बार (सुबह और रात को सोने से पहले) प्रभावित हिस्से पर हल्के हाथों से मालिश करें। सामान्य दर्द में जरूरत अनुसार उपयोग करें।" },
+  { q: "इसे असर दिखाने में कितना समय लगता है?", a: "Aaryogyawell Joint Pain Oil लगाने पर इसके प्राकृतिक घटक पहली बार से ही हल्की गर्माहट देकर आराम पहुँचाना शुरू करते हैं। बेहतर लाभ के लिए 2–3 महीने नियमित इस्तेमाल करें।" },
+  { q: "क्या इसके कोई साइड इफेक्ट्स हैं?", a: "यह शुद्ध आयुर्वेदिक जड़ी-बूटियों के अर्क और तैल मिश्रण से तैयार किया गया है (बाह्य उपयोग के लिए)। किसी भी त्वचा एलर्जी की स्थिति में डॉक्टर से सलाह लें।" },
+  { q: "पार्सल की डिलीवरी कैसे होगी और क्या डॉक्टर की सलाह मिलेगी?", a: "आपका ऑर्डर सुरक्षित सील-पैक बॉक्स में आपके घर तक फ्री डिलीवर किया जाता है। साथ ही, ऑर्डर के बाद आपको हमारे आयुर्वेदिक विशेषज्ञ से निःशुल्क परामर्श भी उपलब्ध है।" }
+];
+
+let currentFaqs = DEFAULT_FAQS.map((f) => ({ ...f }));
+let imageSlotUrls = {};
 
 // ---------- Helpers ----------
 function escapeHtml(str) {
@@ -246,6 +349,7 @@ function normalizeAdminEmail(input) {
   return clean.includes("@") ? clean : `${clean}@${LOGIN_DOMAIN}`;
 }
 
+// Login handler
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   loginError.textContent = "";
@@ -264,22 +368,6 @@ loginForm.addEventListener("submit", async (e) => {
   } finally {
     loginBtn.disabled = false;
     loginBtn.textContent = "Sign In to Admin Panel";
-  }
-});
-
-document.getElementById("forgotPassBtn").addEventListener("click", async () => {
-  const raw = document.getElementById("loginEmail").value.trim();
-  const email = normalizeAdminEmail(raw);
-  if (!raw || !raw.includes("@")) {
-    loginError.textContent = "Enter a valid recovery email address to send a reset link.";
-    return;
-  }
-  try {
-    await sendPasswordResetEmail(auth, email);
-    showToast("Password reset email sent to " + email, "success");
-    loginError.textContent = "";
-  } catch (err) {
-    loginError.textContent = "Could not send reset email: " + (err.message || err.code);
   }
 });
 
@@ -309,7 +397,8 @@ const TAB_META = {
   orders: ["Orders Management", "24/7 real-time customer orders from Firebase"],
   products: ["Products Manager", "Add, edit or hide products live on the landing page"],
   reviews: ["Reviews Manager", "Edit existing reviews or add new customer feedback"],
-  settings: ["Store Settings", "Update live offer text, stock alert, WhatsApp & gift details"]
+  content: ["Page Content & Images", "Change any photo, headline, herb, step, spec or FAQ live"],
+  settings: ["Settings & Password", "Update live store settings and change your admin password"]
 };
 
 const sidebar = document.getElementById("sidebar");
@@ -419,7 +508,33 @@ function startRealtimeListeners() {
     }
   });
 
-  unsubscribers.push(ordersUnsub, productsUnsub, reviewsUnsub, settingsUnsub);
+  // 5. CMS Content (text + FAQs)
+  const contentUnsub = onSnapshot(doc(db, "settings", "content"), (snap) => {
+    const saved = snap.exists() ? snap.data() : {};
+    populateCmsInputs({ ...DEFAULT_CMS, ...saved });
+    if (Array.isArray(saved.faqs) && saved.faqs.length) {
+      currentFaqs = saved.faqs.map((f) => ({ q: f.q || "", a: f.a || "" }));
+    } else {
+      currentFaqs = DEFAULT_FAQS.map((f) => ({ ...f }));
+    }
+    renderCmsFaqs();
+  });
+
+  // 6. Individual CMS Image Slots
+  IMAGE_SLOTS.forEach((slot) => {
+    const imgUnsub = onSnapshot(doc(db, "settings", "img_" + slot.key), (snap) => {
+      if (snap.exists() && snap.data().url) {
+        imageSlotUrls[slot.key] = snap.data().url;
+      } else {
+        delete imageSlotUrls[slot.key];
+      }
+      renderCmsImages();
+    });
+    unsubscribers.push(imgUnsub);
+  });
+
+  renderCmsImages();
+  unsubscribers.push(ordersUnsub, productsUnsub, reviewsUnsub, settingsUnsub, contentUnsub);
 }
 
 // ---------- Orders Filtering, KPIs & Rendering ----------
@@ -1004,6 +1119,195 @@ document.getElementById("seedReviewsBtn").addEventListener("click", async () => 
     showToast("Default 5 reviews loaded — edit any of them!", "success");
   } catch (err) {
     showToast("Seed failed: " + err.code, "error");
+  }
+});
+
+// ---------- Page Content & Images CMS ----------
+function populateCmsInputs(data) {
+  document.querySelectorAll("[data-cms-input]").forEach((el) => {
+    const key = el.getAttribute("data-cms-input");
+    el.value = data[key] ?? DEFAULT_CMS[key] ?? "";
+  });
+}
+
+function renderCmsFaqs() {
+  const wrap = document.getElementById("cmsFaqList");
+  if (!wrap) return;
+  wrap.innerHTML = currentFaqs
+    .map(
+      (f, idx) => `
+      <div class="cms-faq-row" data-faq-idx="${idx}">
+        <div class="cms-faq-head">
+          <span>FAQ #${idx + 1}</span>
+          <button type="button" class="btn btn-danger btn-sm" data-del-faq="${idx}">Delete</button>
+        </div>
+        <input type="text" class="cms-img-url" data-faq-q="${idx}" value="${escapeHtml(f.q)}" placeholder="Question..." />
+        <textarea rows="2" class="cms-img-url" data-faq-a="${idx}" placeholder="Answer...">${escapeHtml(f.a)}</textarea>
+      </div>`
+    )
+    .join("");
+
+  wrap.querySelectorAll("[data-faq-q]").forEach((inp) => {
+    inp.addEventListener("input", () => { currentFaqs[Number(inp.dataset.faqQ)].q = inp.value; });
+  });
+  wrap.querySelectorAll("[data-faq-a]").forEach((inp) => {
+    inp.addEventListener("input", () => { currentFaqs[Number(inp.dataset.faqA)].a = inp.value; });
+  });
+  wrap.querySelectorAll("[data-del-faq]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentFaqs.splice(Number(btn.dataset.delFaq), 1);
+      renderCmsFaqs();
+    });
+  });
+}
+
+document.getElementById("addFaqRowBtn").addEventListener("click", () => {
+  currentFaqs.push({ q: "", a: "" });
+  renderCmsFaqs();
+});
+
+async function saveAllCmsContent() {
+  const payload = {
+    faqs: currentFaqs.filter((f) => f.q.trim() && f.a.trim()),
+    updatedAt: serverTimestamp()
+  };
+  document.querySelectorAll("[data-cms-input]").forEach((el) => {
+    const key = el.getAttribute("data-cms-input");
+    payload[key] = el.value.trim();
+  });
+  try {
+    await setDoc(doc(db, "settings", "content"), payload, { merge: true });
+    showToast("All page text & FAQs saved live!", "success");
+  } catch (err) {
+    showToast("Save content failed: " + err.code, "error");
+  }
+}
+
+document.getElementById("saveAllContentBtn").addEventListener("click", saveAllCmsContent);
+document.getElementById("saveAllContentBtnBottom").addEventListener("click", saveAllCmsContent);
+
+function renderCmsImages() {
+  const grid = document.getElementById("cmsImagesGrid");
+  if (!grid) return;
+  grid.innerHTML = IMAGE_SLOTS.map((slot) => {
+    const currentUrl = imageSlotUrls[slot.key] || slot.defaultUrl;
+    const preview = resolveAdminImagePath(currentUrl) || ("../" + slot.defaultUrl);
+    const isCustom = Boolean(imageSlotUrls[slot.key]);
+    return `
+      <div class="cms-img-card">
+        <div class="cms-img-top">
+          <img class="cms-img-thumb" src="${escapeHtml(preview)}" alt="${escapeHtml(slot.label)}" />
+          <div class="cms-img-meta">
+            <div class="cms-img-label">${escapeHtml(slot.label)}</div>
+            <div class="cms-img-hint">${escapeHtml(slot.hint)} ${isCustom ? "• <strong>Custom</strong>" : "• Default"}</div>
+          </div>
+        </div>
+        <input type="text" class="cms-img-url" data-slot-input="${slot.key}" value="${escapeHtml(isCustom && !currentUrl.startsWith('data:') ? currentUrl : '')}" placeholder="Paste image URL (https://...)" />
+        <div class="cms-img-actions">
+          <label class="btn btn-primary btn-sm file-btn">
+            Upload
+            <input type="file" accept="image/*" hidden data-slot-file="${slot.key}" />
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" data-slot-save="${slot.key}">Save URL</button>
+          ${isCustom ? `<button type="button" class="btn btn-danger btn-sm" data-slot-reset="${slot.key}">Reset</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-slot-file]").forEach((input) => {
+    input.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const key = input.dataset.slotFile;
+      const meta = IMAGE_SLOTS.find((s) => s.key === key);
+      try {
+        showToast("Compressing & uploading image...", "");
+        const dataUrl = await compressImageFile(file, meta?.maxSize || 620, 0.78);
+        await setDoc(doc(db, "settings", "img_" + key), { url: dataUrl, updatedAt: serverTimestamp() });
+        showToast(`${meta?.label || "Image"} updated live!`, "success");
+      } catch (err) {
+        showToast("Image upload failed: " + (err.code || err.message), "error");
+      }
+    });
+  });
+
+  grid.querySelectorAll("[data-slot-save]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.slotSave;
+      const inp = grid.querySelector(`[data-slot-input="${key}"]`);
+      const url = inp ? inp.value.trim() : "";
+      if (!url || (!url.startsWith("https://") && !url.startsWith("http://") && !url.startsWith("images/"))) {
+        showToast("Enter a valid https:// URL or images/ path.", "error");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "settings", "img_" + key), { url, updatedAt: serverTimestamp() });
+        showToast("Image URL updated live!", "success");
+      } catch (err) {
+        showToast("Save URL failed: " + err.code, "error");
+      }
+    });
+  });
+
+  grid.querySelectorAll("[data-slot-reset]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.slotReset;
+      try {
+        await deleteDoc(doc(db, "settings", "img_" + key));
+        showToast("Reset to default image!", "success");
+      } catch (err) {
+        showToast("Reset failed: " + err.code, "error");
+      }
+    });
+  });
+}
+
+// ---------- Change Admin Password ----------
+document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = document.getElementById("cpStatus");
+  const btn = document.getElementById("cpBtn");
+  const currentPass = document.getElementById("cpCurrent").value;
+  const newPass = document.getElementById("cpNew").value;
+  const confirmPass = document.getElementById("cpConfirm").value;
+
+  status.style.color = "#b91c1c";
+  status.textContent = "";
+
+  if (newPass.length < 6) {
+    status.textContent = "New password must be at least 6 characters.";
+    return;
+  }
+  if (newPass !== confirmPass) {
+    status.textContent = "New password and confirm password do not match.";
+    return;
+  }
+
+  const user = auth.currentUser;
+  if (!user || !user.email) {
+    status.textContent = "Please sign in again before changing password.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Updating...";
+  try {
+    const cred = EmailAuthProvider.credential(user.email, currentPass);
+    await reauthenticateWithCredential(user, cred);
+    await updatePassword(user, newPass);
+    document.getElementById("changePasswordForm").reset();
+    status.style.color = "#15803d";
+    status.textContent = "Password updated successfully! Use your new password next time you sign in.";
+    showToast("Password changed successfully!", "success");
+  } catch (err) {
+    console.error("Change password error:", err);
+    status.textContent =
+      err.code === "auth/invalid-credential" || err.code === "auth/wrong-password"
+        ? "Current password is incorrect."
+        : "Could not change password: " + (err.message || err.code);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Update Password";
   }
 });
 

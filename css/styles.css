@@ -185,7 +185,7 @@ button, input, select, textarea {
   margin: 0;
 }
 
-.hero-overlay-title span {
+.hero-overlay-title .hl {
   color: #fde047;
 }
 

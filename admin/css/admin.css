@@ -483,9 +483,80 @@ body {
 .stars { color: #f59e0b; font-size: 14px; letter-spacing: 1px; }
 
 /* Settings Card */
-.settings-card { max-width: 720px; padding: 20px; }
+.settings-stack { display: grid; gap: 16px; max-width: 760px; }
+.settings-card { max-width: 760px; padding: 20px; }
 .settings-card h3 { margin: 0; font-size: 18px; color: var(--navy); }
 .settings-card .admin-form { margin-top: 16px; }
+
+/* ---------- CMS Page Content & Images ---------- */
+.cms-stack { display: grid; gap: 12px; }
+.cms-group { overflow: hidden; }
+.cms-group summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy);
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cms-group summary::-webkit-details-marker { display: none; }
+.cms-group summary::after { content: '+'; font-size: 20px; color: var(--muted); }
+.cms-group[open] summary::after { content: '−'; }
+.cms-group-body { padding: 16px; border-top: 1px solid var(--border); }
+.cms-hr { border: none; border-top: 1px dashed var(--border); margin: 4px 0; }
+.cms-save-footer { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+.cms-images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+}
+
+.cms-img-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px;
+  display: grid;
+  gap: 8px;
+  background: #ffffff;
+}
+
+.cms-img-top { display: flex; gap: 10px; align-items: center; }
+.cms-img-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: #f1f5f9;
+  flex-shrink: 0;
+}
+.cms-img-meta { min-width: 0; flex: 1; }
+.cms-img-label { font-size: 13px; font-weight: 800; color: var(--navy); }
+.cms-img-hint { font-size: 11px; color: var(--muted); }
+.cms-img-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.cms-img-url {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.cms-faq-list { display: grid; gap: 10px; }
+.cms-faq-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: #f8fafc;
+  display: grid;
+  gap: 7px;
+}
+.cms-faq-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: var(--navy); }
 
 /* ---------- Modals ---------- */
 .modal {

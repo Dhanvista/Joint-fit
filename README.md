@@ -3,7 +3,7 @@
 Two completely separate, real-time web apps linked 24/7 via **Firebase Cloud Firestore** (`aaryogya-wellness`):
 
 1. **Customer Landing Page (`/`)** — 100% customer-dedicated Hindi landing page with zero admin links, traces, or export tools.
-2. **Dedicated Admin Console (`/admin/`)** — Password-protected via **Firebase Authentication**, with live orders, KPIs, status/courier tracking, real **Excel (`.xlsx`)** & CSV export, live **Products Manager**, live **Reviews Manager**, and live **Store Settings**.
+2. **Dedicated Admin Console (`/admin/`)** — Password-protected via **Firebase Authentication**, with live orders, KPIs, status/courier tracking, real **Excel (`.xlsx`)** & CSV export, live **Products Manager**, live **Reviews Manager**, full **Page Content & Images CMS** (all 15 images, headlines, benefits, herbs, steps, specs, FAQs, offer box, footer), live **Store Settings**, and in-app **Change Password**.
 
 ## Project Structure
 

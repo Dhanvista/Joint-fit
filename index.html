@@ -10,7 +10,6 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#183264" />
 
-  <!-- Google Fonts: Hindi (Noto Sans Devanagari) + Numbers (Plus Jakarta Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -22,31 +21,31 @@
 
     <!-- 1. Top Announcement Strip -->
     <div class="top-strip">
-      <span class="brand-pill">AARYOGYAWELL</span>
+      <span class="brand-pill" data-cms="brandPill">AARYOGYAWELL</span>
       <span id="announcementText">🎁 हर Online Full Payment पर ₹999 की एक्यूप्रेशर स्लीपर बिल्कुल FREE!</span>
     </div>
 
-    <!-- 2. Hero Banner (AI Doctor + Aaryogyawell Bottle + Crisp Hindi Overlay) -->
+    <!-- 2. Hero Banner -->
     <section class="hero-banner" aria-label="Aaryogyawell Joint Pain Oil Hero Banner">
-      <img src="images/hero-banner.jpg" alt="Aaryogyawell Joint Pain Oil — आयुर्वेदिक डॉक्टर और 100ml बॉटल" />
+      <img src="images/hero-banner.jpg" data-img-slot="heroBanner" alt="Aaryogyawell Joint Pain Oil — आयुर्वेदिक डॉक्टर और 100ml बॉटल" />
       <div class="hero-top-scrim" aria-hidden="true"></div>
       <div class="hero-overlay-head">
         <div class="hero-brand-row">
           <span class="hero-brand-dot" aria-hidden="true"></span>
-          <span>AARYOGYAWELL • 100% AYURVEDIC</span>
+          <span data-cms="heroBadge">AARYOGYAWELL • 100% AYURVEDIC</span>
         </div>
-        <p class="hero-overlay-title">जोड़ों के पुराने दर्द से पाएं<br /><span>गहरा और प्राकृतिक आराम</span></p>
+        <p class="hero-overlay-title"><span data-cms="heroLine1">जोड़ों के पुराने दर्द से पाएं</span><br /><span class="hl" data-cms="heroLine2">गहरा और प्राकृतिक आराम</span></p>
       </div>
     </section>
     <div class="hero-pills-bar" aria-label="मुख्य फायदे">
-      <div class="hero-pill"><span class="pill-icon">🦵</span>जोड़ों के दर्द<br />में राहत</div>
-      <div class="hero-pill"><span class="pill-icon">⚡</span>जकड़न और सूजन<br />कम करे</div>
-      <div class="hero-pill"><span class="pill-icon">🌿</span>चलने-फिरने में<br />सहजता दे</div>
+      <div class="hero-pill"><span class="pill-icon">🦵</span><span data-cms="pill1">जोड़ों के दर्द में राहत</span></div>
+      <div class="hero-pill"><span class="pill-icon">⚡</span><span data-cms="pill2">जकड़न और सूजन कम करे</span></div>
+      <div class="hero-pill"><span class="pill-icon">🌿</span><span data-cms="pill3">चलने-फिरने में सहजता दे</span></div>
     </div>
 
     <!-- 3. Hero Details, Pricing, Free Gift & Primary CTA -->
     <section class="hero-pad">
-      <h1 class="hero-h1">Aaryogyawell Joint Pain Oil – घुटनों, कमर और जोड़ों के पुराने दर्द से पाएं गहरा आराम</h1>
+      <h1 class="hero-h1" data-cms="mainHeadline">Aaryogyawell Joint Pain Oil – घुटनों, कमर और जोड़ों के पुराने दर्द से पाएं गहरा आराम</h1>
 
       <div class="rating-strip">
         <svg class="google-g" viewBox="0 0 24 24" aria-hidden="true">
@@ -56,18 +55,18 @@
           <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
         </svg>
         <span class="stars" aria-label="4.9 out of 5 stars">★★★★★</span>
-        <span class="num">4.9</span>
-        <span class="rating-count">(25,000+ संतुष्ट ग्राहक)</span>
+        <span class="num" data-cms="ratingScore">4.9</span>
+        <span class="rating-count" data-cms="ratingCount">(25,000+ संतुष्ट ग्राहक)</span>
       </div>
 
       <!-- 1mg-Style Benefits Card -->
       <div class="benefits-card">
-        <p class="benefits-card-title">क्या-क्या फायदे मिलेंगे</p>
+        <p class="benefits-card-title" data-cms="benefitsTitle">क्या-क्या फायदे मिलेंगे</p>
         <ul class="benefit-list">
-          <li><span class="b-ico">⚡</span><span>घुटनों, कमर व जोड़ों के पुराने दर्द में गहरा आराम</span></li>
-          <li><span class="b-ico">🦵</span><span>सीढ़ियाँ चढ़ने और उठने-बैठने की जकड़न कम करे</span></li>
-          <li><span class="b-ico">🌿</span><span>100% आयुर्वेदिक जड़ी-बूटियों के तेलों से तैयार</span></li>
-          <li><span class="b-ico">✓</span><span>बिना चिपचिपाहट दर्द वाली जगह पर गहरा असर करे</span></li>
+          <li><span class="b-ico">⚡</span><span data-cms="benefit1">घुटनों, कमर व जोड़ों के पुराने दर्द में गहरा आराम</span></li>
+          <li><span class="b-ico">🦵</span><span data-cms="benefit2">सीढ़ियाँ चढ़ने और उठने-बैठने की जकड़न कम करे</span></li>
+          <li><span class="b-ico">🌿</span><span data-cms="benefit3">100% आयुर्वेदिक जड़ी-बूटियों के तेलों से तैयार</span></li>
+          <li><span class="b-ico">✓</span><span data-cms="benefit4">बिना चिपचिपाहट दर्द वाली जगह पर गहरा असर करे</span></li>
         </ul>
       </div>
 
@@ -75,37 +74,37 @@
       <div class="price-grid">
         <div class="price-col">
           <span class="price-label">MRP</span>
-          <span class="price-mrp">₹2,999</span>
+          <span class="price-mrp" data-cms="heroMrp">₹2,999</span>
         </div>
         <div class="price-col active">
-          <span class="price-now">₹2,799</span>
-          <span class="price-tag">Free Delivery + COD</span>
+          <span class="price-now" data-cms="heroPrice">₹2,799</span>
+          <span class="price-tag" data-cms="heroPriceTag">Free Delivery + COD</span>
         </div>
         <div class="price-col">
           <span class="price-label">बचत</span>
-          <span class="price-save">₹200 बचत</span>
+          <span class="price-save" data-cms="heroSavings">₹200 बचत</span>
         </div>
       </div>
 
       <!-- Prepaid Free Gift Box -->
       <div class="prepaid-gift-box">
         <div class="gift-box-head">
-          <span>★ हर Online Full Payment पर FREE Acupressure Slipper</span>
+          <span data-cms="giftBoxHeader">★ हर Online Full Payment पर FREE Acupressure Slipper</span>
           <span class="gift-pill">FREE GIFT</span>
         </div>
         <div class="gift-box-body">
           <div class="gift-thumb-wrap" data-zoom-img>
             <span class="gift-corner-tag">FREE</span>
-            <img src="images/acupressure-slipper.jpg" alt="Free Acupressure Health Slipper" />
+            <img src="images/acupressure-slipper.jpg" data-img-slot="slipper" alt="Free Acupressure Health Slipper" />
           </div>
           <div class="gift-info">
-            <h3>FREE Acupressure Slipper</h3>
-            <p>✓ एक्यूप्रेशर पॉइंट्स पर आराम</p>
-            <p>✓ बेहतर ब्लड सर्कुलेशन व चलना-फिरना</p>
+            <h3 data-cms="giftBoxTitle">FREE Acupressure Slipper</h3>
+            <p data-cms="giftBullet1">✓ एक्यूप्रेशर पॉइंट्स पर आराम</p>
+            <p data-cms="giftBullet2">✓ बेहतर ब्लड सर्कुलेशन व चलना-फिरना</p>
           </div>
         </div>
-        <div class="gift-box-foot">
-          हर Online Full Payment पर: <strong>₹999 की Acupressure Slipper FREE!</strong>
+        <div class="gift-box-foot" data-cms="giftBoxFoot">
+          हर Online Full Payment पर: ₹999 की Acupressure Slipper FREE!
         </div>
       </div>
 
@@ -118,8 +117,8 @@
       <!-- Hero CTA -->
       <div id="heroCtaTrigger">
         <button type="button" class="cta-btn" data-scroll-order>
-          <span class="cta-btn-main">अभी ऑर्डर करें • BUY NOW</span>
-          <span class="cta-btn-sub">Free Delivery • Cash on Delivery उपलब्ध</span>
+          <span class="cta-btn-main" data-cms="heroCtaText">अभी ऑर्डर करें • BUY NOW</span>
+          <span class="cta-btn-sub" data-cms="heroCtaSub">Free Delivery • Cash on Delivery उपलब्ध</span>
         </button>
         <div class="upi-row">
           <span class="upi-chip">GPay</span>
@@ -132,63 +131,62 @@
 
     <!-- 4. Happy Customers Photo Grid -->
     <section class="section-pad">
-      <h2 class="section-title">हमारे खुश ग्राहक</h2>
-      <p class="section-sub">हजारों लोगों ने पाया जोड़ों के दर्द से आराम (तस्वीर टैप करके ज़ूम करें)</p>
+      <h2 class="section-title" data-cms="customersTitle">हमारे खुश ग्राहक</h2>
+      <p class="section-sub" data-cms="customersSub">हजारों लोगों ने पाया जोड़ों के दर्द से आराम (तस्वीर टैप करके ज़ूम करें)</p>
       <div class="photo-grid">
         <div class="photo-card" data-zoom-img>
-          <img src="images/customer-1.jpg" alt="Aaryogyawell ग्राहक अनुभव 1" loading="lazy" />
-          <div class="photo-caption">घुटनों के दर्द में राहत</div>
+          <img src="images/customer-1.jpg" data-img-slot="customer1" alt="Aaryogyawell ग्राहक अनुभव 1" loading="lazy" />
+          <div class="photo-caption" data-cms="customer1Cap">घुटनों के दर्द में राहत</div>
         </div>
         <div class="photo-card" data-zoom-img>
-          <img src="images/customer-2.jpg" alt="Aaryogyawell ग्राहक अनुभव 2" loading="lazy" />
-          <div class="photo-caption">बुजुर्गों के लिए भरोसेमंद</div>
+          <img src="images/customer-2.jpg" data-img-slot="customer2" alt="Aaryogyawell ग्राहक अनुभव 2" loading="lazy" />
+          <div class="photo-caption" data-cms="customer2Cap">बुजुर्गों के लिए भरोसेमंद</div>
         </div>
         <div class="photo-card" data-zoom-img>
-          <img src="images/customer-3.jpg" alt="Aaryogyawell ग्राहक अनुभव 3" loading="lazy" />
-          <div class="photo-caption">रोज़मर्रा के काम में आसानी</div>
+          <img src="images/customer-3.jpg" data-img-slot="customer3" alt="Aaryogyawell ग्राहक अनुभव 3" loading="lazy" />
+          <div class="photo-caption" data-cms="customer3Cap">रोज़मर्रा के काम में आसानी</div>
         </div>
         <div class="photo-card" data-zoom-img>
-          <img src="images/customer-4.jpg" alt="Aaryogyawell ऑर्डर अनबॉक्सिंग" loading="lazy" />
-          <div class="photo-caption">सुरक्षित सील-पैक डिलीवरी</div>
+          <img src="images/customer-4.jpg" data-img-slot="customer4" alt="Aaryogyawell ऑर्डर अनबॉक्सिंग" loading="lazy" />
+          <div class="photo-caption" data-cms="customer4Cap">सुरक्षित सील-पैक डिलीवरी</div>
         </div>
       </div>
     </section>
 
     <!-- 5. 9 Ayurvedic Herbs Section -->
     <section class="section-pad">
-      <h2 class="section-title">9 शक्तिशाली आयुर्वेदिक जड़ी-बूटियों का मिश्रण</h2>
-      <p class="section-sub">बिना किसी साइड-इफ़ेक्ट के गहरा व तेज़ असर</p>
+      <h2 class="section-title" data-cms="herbsTitle">9 शक्तिशाली आयुर्वेदिक जड़ी-बूटियों का मिश्रण</h2>
+      <p class="section-sub" data-cms="herbsSub">बिना किसी साइड-इफ़ेक्ट के गहरा व तेज़ असर</p>
       <div class="herb-grid">
         <article class="herb-card">
-          <img class="herb-thumb" src="images/herb-nilgiri.jpg" alt="नीलगिरी व गंधपुरा तेल" loading="lazy" />
-          <h3>नीलगिरी व गंधपुरा</h3>
-          <p>जोड़ों की सूजन, भारीपन और तेज़ दर्द को शांत करने में मदद करता है।</p>
+          <img class="herb-thumb" src="images/herb-nilgiri.jpg" data-img-slot="herb1" alt="नीलगिरी व गंधपुरा तेल" loading="lazy" />
+          <h3 data-cms="herb1Title">नीलगिरी व गंधपुरा</h3>
+          <p data-cms="herb1Desc">जोड़ों की सूजन, भारीपन और तेज़ दर्द को शांत करने में मदद करता है।</p>
         </article>
         <article class="herb-card">
-          <img class="herb-thumb" src="images/herb-til.jpg" alt="तिल व एरंड तेल" loading="lazy" />
-          <h3>तिल व एरंड तेल</h3>
-          <p>त्वचा में गहराई तक समाकर जोड़ों को पोषण व हल्की गर्माहट देता है।</p>
+          <img class="herb-thumb" src="images/herb-til.jpg" data-img-slot="herb2" alt="तिल व एरंड तेल" loading="lazy" />
+          <h3 data-cms="herb2Title">तिल व एरंड तेल</h3>
+          <p data-cms="herb2Desc">त्वचा में गहराई तक समाकर जोड़ों को पोषण व हल्की गर्माहट देता है।</p>
         </article>
         <article class="herb-card">
-          <img class="herb-thumb" src="images/herb-clove.jpg" alt="लौंग व कपूर तेल" loading="lazy" />
-          <h3>लौंग व कपूर तेल</h3>
-          <p>मांसपेशियों के खिंचाव और अकड़न को कम करके आराम पहुँचाता है।</p>
+          <img class="herb-thumb" src="images/herb-clove.jpg" data-img-slot="herb3" alt="लौंग व कपूर तेल" loading="lazy" />
+          <h3 data-cms="herb3Title">लौंग व कपूर तेल</h3>
+          <p data-cms="herb3Desc">मांसपेशियों के खिंचाव और अकड़न को कम करके आराम पहुँचाता है।</p>
         </article>
         <article class="herb-card">
-          <img class="herb-thumb" src="images/herb-ashwagandha.jpg" alt="सोंठ, निगुंडी व अश्वगंधा" loading="lazy" />
-          <h3>सोंठ, निगुंडी व अश्वगंधा</h3>
-          <p>पुरानी जकड़न को ढीला कर जोड़ों की गतिशीलता बेहतर बनाता है।</p>
+          <img class="herb-thumb" src="images/herb-ashwagandha.jpg" data-img-slot="herb4" alt="सोंठ, निगुंडी व अश्वगंधा" loading="lazy" />
+          <h3 data-cms="herb4Title">सोंठ, निगुंडी व अश्वगंधा</h3>
+          <p data-cms="herb4Desc">पुरानी जकड़न को ढीला कर जोड़ों की गतिशीलता बेहतर बनाता है।</p>
         </article>
       </div>
     </section>
 
-    <!-- 6. Realistic WhatsApp Chat Proofs (Branded for Aaryogyawell) -->
+    <!-- 6. Realistic WhatsApp Chat Proofs -->
     <section class="section-pad">
-      <h2 class="section-title">ग्राहकों के वास्तविक चैट अनुभव</h2>
+      <h2 class="section-title" data-cms="chatsTitle">ग्राहकों के वास्तविक चैट अनुभव</h2>
       <p class="section-sub">चैट पर टैप करके ज़ूम करके पढ़ें</p>
 
       <div class="wa-grid">
-        <!-- Chat 1 -->
         <div class="wa-card" data-zoom-wa>
           <div class="wa-topbar">
             <div class="wa-avatar">M</div>
@@ -206,7 +204,6 @@
           <div class="wa-zoom-hint">🔍 ज़ूम करें</div>
         </div>
 
-        <!-- Chat 2 -->
         <div class="wa-card" data-zoom-wa>
           <div class="wa-topbar">
             <div class="wa-avatar">R</div>
@@ -224,7 +221,6 @@
           <div class="wa-zoom-hint">🔍 ज़ूम करें</div>
         </div>
 
-        <!-- Chat 3 -->
         <div class="wa-card" data-zoom-wa>
           <div class="wa-topbar">
             <div class="wa-avatar">N</div>
@@ -242,7 +238,6 @@
           <div class="wa-zoom-hint">🔍 ज़ूम करें</div>
         </div>
 
-        <!-- Chat 4 (Hinglish) -->
         <div class="wa-card" data-zoom-wa>
           <div class="wa-topbar">
             <div class="wa-avatar">S</div>
@@ -264,69 +259,69 @@
       <!-- How To Use Card -->
       <div class="htu-card">
         <div class="htu-header">
-          <span class="htu-badge">Aaryogyawell Guide</span>
-          <h3>कैसे इस्तेमाल करें?</h3>
+          <span class="htu-badge" data-cms="htuBadge">Aaryogyawell Guide</span>
+          <h3 data-cms="htuTitle">कैसे इस्तेमाल करें?</h3>
         </div>
         <div class="htu-steps">
           <div class="htu-step">
-            <img src="images/step-1-pour.jpg" alt="स्टेप 1: तेल हथेली पर लें" loading="lazy" />
+            <img src="images/step-1-pour.jpg" data-img-slot="step1" alt="स्टेप 1: तेल हथेली पर लें" loading="lazy" />
             <span class="htu-step-num">STEP 1</span>
-            <p>थोड़ा सा तेल हथेली पर लें</p>
+            <p data-cms="step1Text">थोड़ा सा तेल हथेली पर लें</p>
           </div>
           <div class="htu-step">
-            <img src="images/step-2-apply.jpg" alt="स्टेप 2: दर्द वाली जगह लगाएं" loading="lazy" />
+            <img src="images/step-2-apply.jpg" data-img-slot="step2" alt="स्टेप 2: दर्द वाली जगह लगाएं" loading="lazy" />
             <span class="htu-step-num">STEP 2</span>
-            <p>प्रभावित जोड़ पर लगाएं</p>
+            <p data-cms="step2Text">प्रभावित जोड़ पर लगाएं</p>
           </div>
           <div class="htu-step">
-            <img src="images/step-3-massage.jpg" alt="स्टेप 3: 5 मिनट हल्के हाथ से मालिश करें" loading="lazy" />
+            <img src="images/step-3-massage.jpg" data-img-slot="step3" alt="स्टेप 3: 5 मिनट हल्के हाथ से मालिश करें" loading="lazy" />
             <span class="htu-step-num">STEP 3</span>
-            <p>5 मिनट हल्की मालिश करें</p>
+            <p data-cms="step3Text">5 मिनट हल्की मालिश करें</p>
           </div>
         </div>
         <div class="htu-tips">
           <div class="htu-tip-box">
-            <strong>सुबह / शाम (2 बार)</strong>
-            नियमित रूप से हल्के हाथों से मालिश करें
+            <strong data-cms="htuTip1Head">सुबह / शाम (2 बार)</strong>
+            <span data-cms="htuTip1Text">नियमित रूप से हल्के हाथों से मालिश करें</span>
           </div>
           <div class="htu-tip-box">
-            <strong>4–6 हफ्ते लगातार</strong>
-            बेहतर और लंबे आराम के लिए उपयोग करें
+            <strong data-cms="htuTip2Head">4–6 हफ्ते लगातार</strong>
+            <span data-cms="htuTip2Text">बेहतर और लंबे आराम के लिए उपयोग करें</span>
           </div>
         </div>
       </div>
 
       <!-- AI Doctor Consultation Highlight -->
       <div class="doctor-strip">
-        <img class="doctor-avatar" src="images/doctor-avatar.jpg" alt="Aaryogyawell आयुर्वेदिक डॉक्टर" loading="lazy" />
+        <img class="doctor-avatar" src="images/doctor-avatar.jpg" data-img-slot="doctorAvatar" alt="Aaryogyawell आयुर्वेदिक डॉक्टर" loading="lazy" />
         <div>
-          <h4>आयुर्वेदिक विशेषज्ञ मार्गदर्शन</h4>
-          <p>ऑर्डर के बाद हमारे अनुभवी आयुर्वेदिक डॉक्टर द्वारा निःशुल्क (Free) परामर्श सुविधा उपलब्ध है।</p>
+          <h4 data-cms="doctorTitle">आयुर्वेदिक विशेषज्ञ मार्गदर्शन</h4>
+          <p data-cms="doctorDesc">ऑर्डर के बाद हमारे अनुभवी आयुर्वेदिक डॉक्टर द्वारा निःशुल्क (Free) परामर्श सुविधा उपलब्ध है।</p>
         </div>
       </div>
     </section>
 
     <!-- 7. Product Specifications Table -->
     <section class="section-pad">
-      <h2 class="section-title">उत्पाद विवरण (Product Specifications)</h2>
-      <p class="section-sub">Aaryogyawell की शुद्धता और गुणवत्ता की पहचान</p>
+      <h2 class="section-title" data-cms="specsTitle">उत्पाद विवरण (Product Specifications)</h2>
+      <p class="section-sub" data-cms="specsSub">Aaryogyawell की शुद्धता और गुणवत्ता की पहचान</p>
       <table class="spec-table">
         <tbody>
           <tr>
-            <th>उत्पाद का प्रकार (Form)</th>
-            <td>आयुर्वेदिक जोड़ों व घुटनों का दर्द निवारक तेल (Herbal Pain Oil — 100 ml)</td>
+            <th data-cms="spec1Key">उत्पाद का प्रकार (Form)</th>
+            <td data-cms="spec1Val">आयुर्वेदिक जोड़ों व घुटनों का दर्द निवारक तेल (Herbal Pain Oil — 100 ml)</td>
           </tr>
           <tr>
-            <th>मुख्य जड़ी-बूटियाँ (9 Herbs)</th>
-            <td>निगुंडी, सोंठ, लौंग, नीलगिरी, तिल तेल, अश्वगंधा, कपूर, गंधपुरा व एरंड</td>
+            <th data-cms="spec2Key">मुख्य जड़ी-बूटियाँ (9 Herbs)</th>
+            <td data-cms="spec2Val">निगुंडी, सोंठ, लौंग, नीलगिरी, तिल तेल, अश्वगंधा, कपूर, गंधपुरा व एरंड</td>
           </tr>
           <tr>
-            <th>उपयोग का तरीका</th>
-            <td>दिन में 2 बार (सुबह-शाम) प्रभावित स्थान पर 5 मिनट हल्के हाथों से मालिश करें</td>
+            <th data-cms="spec3Key">उपयोग का तरीका</th>
+            <td data-cms="spec3Val">दिन में 2 बार (सुबह-शाम) प्रभावित स्थान पर 5 मिनट हल्के हाथों से मालिश करें</td>
           </tr>
           <tr>
-            <th>प्रमाणन व सहायता</th>
-            <td>शुद्ध हर्बल फॉर्मूलेशन • ऑर्डर के बाद आयुर्वेदिक डॉक्टर से फ्री सलाह उपलब्ध</td>
+            <th data-cms="spec4Key">प्रमाणन व सहायता</th>
+            <td data-cms="spec4Val">शुद्ध हर्बल फॉर्मूलेशन • ऑर्डर के बाद आयुर्वेदिक डॉक्टर से फ्री सलाह उपलब्ध</td>
           </tr>
         </tbody>
       </table>
@@ -397,18 +392,18 @@
       </div>
     </section>
 
-    <!-- 8b. Dynamic Additional Products Catalog (auto-shows when more products are listed) -->
+    <!-- 8b. Dynamic Additional Products Catalog -->
     <section class="section-pad" id="dynamicProductsSection" hidden>
       <h2 class="section-title">हमारे आयुर्वेदिक उत्पाद</h2>
       <p class="section-sub">अपनी ज़रूरत के अनुसार चुनें और अभी ऑर्डर करें</p>
       <div class="catalog-grid" id="catalogGrid"></div>
     </section>
 
-    <!-- 9. FAQs Accordion -->
+    <!-- 9. FAQs Accordion (Live synced from Firebase) -->
     <section class="section-pad">
       <h2 class="section-title">अक्सर पूछे जाने वाले सवाल (FAQs)</h2>
       <p class="section-sub">आपके हर सवाल का आसान जवाब</p>
-      <div class="faq-list">
+      <div class="faq-list" id="faqList">
         <details class="faq-item" open>
           <summary>Aaryogyawell Oil किन-किन दर्दों में काम आता है?</summary>
           <div class="faq-answer">यह घुटनों के दर्द, गठिया (Arthritis), साइटिका, कमर दर्द, गर्दन व कंधे की जकड़न और मांसपेशियों के पुराने दर्द में मददगार है।</div>
@@ -439,21 +434,21 @@
           <span>⏳ ऑफर समाप्त होने में शेष:</span>
           <span class="num" id="countdownTimer">15:00</span>
         </div>
-        <h2>मेगा विंटर कॉम्बो ऑफर – सीमित समय के लिए</h2>
-        <p>हर Online Full Payment करने पर पाएं मुख्य उत्पाद के साथ ₹999 की Acupressure Slipper बिल्कुल मुफ्त!</p>
+        <h2 data-cms="offerTitle">मेगा विंटर कॉम्बो ऑफर – सीमित समय के लिए</h2>
+        <p data-cms="offerDesc">हर Online Full Payment करने पर पाएं मुख्य उत्पाद के साथ ₹999 की Acupressure Slipper बिल्कुल मुफ्त!</p>
 
         <div class="combo-cards">
           <div class="combo-card" data-zoom-img>
             <span class="combo-tag">मुख्य उत्पाद</span>
-            <img src="images/product-bottle.jpg" alt="Aaryogyawell Joint Pain Oil 100ml" loading="lazy" />
-            <h4>Aaryogyawell Joint Pain Oil (1 Bottle)</h4>
-            <div class="combo-price"><s>₹2,999</s> ₹2,799</div>
+            <img src="images/product-bottle.jpg" data-img-slot="productBottle" alt="Aaryogyawell Joint Pain Oil 100ml" loading="lazy" />
+            <h4 data-cms="comboMainName">Aaryogyawell Joint Pain Oil (1 Bottle)</h4>
+            <div class="combo-price"><s data-cms="heroMrp">₹2,999</s> <span data-cms="heroPrice">₹2,799</span></div>
           </div>
           <div class="combo-card gift" data-zoom-img>
             <span class="combo-tag">🎁 FREE GIFT</span>
-            <img src="images/acupressure-slipper.jpg" alt="Acupressure Health Slipper" loading="lazy" />
-            <h4>Acupressure Health Slipper</h4>
-            <div class="combo-price"><s>₹999</s> FREE!</div>
+            <img src="images/acupressure-slipper.jpg" data-img-slot="slipper" alt="Acupressure Health Slipper" loading="lazy" />
+            <h4 data-cms="comboGiftName">Acupressure Health Slipper</h4>
+            <div class="combo-price"><s data-cms="comboGiftValue">₹999</s> FREE!</div>
           </div>
         </div>
 
@@ -470,7 +465,7 @@
       </div>
     </section>
 
-    <!-- 11. Customer Order Form (Direct Google Sheets / Excel Sync) -->
+    <!-- 11. Customer Order Form -->
     <section class="section-pad order-section" id="orderFormSection">
       <div class="order-card">
         <div class="order-card-head">
@@ -637,11 +632,10 @@
 
     <!-- 12. Footer -->
     <footer class="site-footer">
-      <div><strong>AARYOGYAWELL</strong></div>
-      <div>संपर्क ईमेल: <a id="supportEmailLink" href="mailto:care@aaryogyawell.in">care@aaryogyawell.in</a> • <span id="companyAddress">India</span></div>
-      <div class="footer-disclaimer">
-        अस्वीकरण (Disclaimer): यह आयुर्वेदिक उत्पाद बाह्य उपयोग के लिए है और किसी भी बीमारी के निदान, उपचार या रोकथाम का विकल्प नहीं है। परिणाम व्यक्ति-व्यक्ति के अनुसार भिन्न हो सकते हैं।<br />
-        © 2026 Aaryogyawell. सर्वाधिकार सुरक्षित।
+      <div><strong data-cms="footerBrand">AARYOGYAWELL</strong></div>
+      <div>संपर्क ईमेल: <a id="supportEmailLink" href="mailto:care@aarogyawell.com">care@aarogyawell.com</a> • <span id="companyAddress">India</span></div>
+      <div class="footer-disclaimer" data-cms="footerDisclaimer">
+        अस्वीकरण (Disclaimer): यह आयुर्वेदिक उत्पाद बाह्य उपयोग के लिए है और किसी भी बीमारी के निदान, उपचार या रोकथाम का विकल्प नहीं है। परिणाम व्यक्ति-व्यक्ति के अनुसार भिन्न हो सकते हैं। © 2026 Aaryogyawell. सर्वाधिकार सुरक्षित।
       </div>
     </footer>
 
@@ -650,9 +644,9 @@
   <!-- Sticky Bottom CTA Bar -->
   <div class="sticky-bar" id="stickyBar" aria-label="त्वरित ऑर्डर बार">
     <div class="sticky-price-row">
-      <span class="sticky-mrp">MRP ₹2,999</span>
-      <span class="sticky-now">₹2,799</span>
-      <span class="sticky-badge">Free Delivery + COD</span>
+      <span class="sticky-mrp">MRP <span data-cms="heroMrp">₹2,999</span></span>
+      <span class="sticky-now" data-cms="heroPrice">₹2,799</span>
+      <span class="sticky-badge" data-cms="heroPriceTag">Free Delivery + COD</span>
     </div>
     <button type="button" class="sticky-btn" data-scroll-order>BUY NOW • अभी ऑर्डर करें</button>
   </div>

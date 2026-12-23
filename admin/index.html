@@ -38,7 +38,6 @@
         </div>
         <div id="loginError" class="login-error" role="alert"></div>
         <button type="submit" id="loginBtn" class="btn btn-primary btn-block">Sign In to Admin Panel</button>
-        <button type="button" id="forgotPassBtn" class="btn-link">Forgot password? Send reset email</button>
       </form>
 
       <div class="login-foot">
@@ -75,9 +74,13 @@
           <span class="nav-ico">⭐</span>
           <span>Reviews</span>
         </button>
+        <button type="button" class="nav-item" data-tab="content">
+          <span class="nav-ico">🎨</span>
+          <span>Page Content & Images</span>
+        </button>
         <button type="button" class="nav-item" data-tab="settings">
           <span class="nav-ico">⚙️</span>
-          <span>Store Settings</span>
+          <span>Settings & Password</span>
         </button>
       </nav>
 
@@ -239,60 +242,258 @@
         </div>
       </section>
 
-      <!-- ===== TAB: STORE SETTINGS ===== -->
+      <!-- ===== TAB: PAGE CONTENT & IMAGES CMS ===== -->
+      <section class="tab-panel" id="tab-content">
+        <div class="section-bar">
+          <div>
+            <h3>Page Content & All Images Editor</h3>
+            <p class="muted">Change any photo, headline, benefit, herb, step, spec, FAQ or footer line — updates live on aarogyawell.com.</p>
+          </div>
+          <div class="bar-actions">
+            <button type="button" id="saveAllContentBtn" class="btn btn-primary">💾 Save All Text & FAQs</button>
+          </div>
+        </div>
+
+        <div class="cms-stack">
+          <!-- All Images Manager (saved individually per slot so no size limits!) -->
+          <details class="cms-group card" open>
+            <summary>🖼️ All Website Images (15 Photos — Click Upload or Paste URL)</summary>
+            <div class="cms-group-body">
+              <div class="cms-images-grid" id="cmsImagesGrid"></div>
+            </div>
+          </details>
+
+          <!-- Hero & Top Section -->
+          <details class="cms-group card">
+            <summary>🏷️ Top Bar, Hero Headlines & Pricing Display</summary>
+            <div class="cms-group-body admin-form">
+              <div class="form-grid-2">
+                <div class="fg"><label>Top Brand Pill</label><input type="text" data-cms-input="brandPill" /></div>
+                <div class="fg"><label>Hero Top Badge</label><input type="text" data-cms-input="heroBadge" /></div>
+                <div class="fg"><label>Hero Headline Line 1</label><input type="text" data-cms-input="heroLine1" /></div>
+                <div class="fg"><label>Hero Highlight Line 2 (Yellow)</label><input type="text" data-cms-input="heroLine2" /></div>
+              </div>
+              <div class="form-grid-3">
+                <div class="fg"><label>Benefit Pill 1</label><input type="text" data-cms-input="pill1" /></div>
+                <div class="fg"><label>Benefit Pill 2</label><input type="text" data-cms-input="pill2" /></div>
+                <div class="fg"><label>Benefit Pill 3</label><input type="text" data-cms-input="pill3" /></div>
+              </div>
+              <div class="fg"><label>Main Page Heading (H1)</label><input type="text" data-cms-input="mainHeadline" /></div>
+              <div class="form-grid-2">
+                <div class="fg"><label>Rating Score</label><input type="text" data-cms-input="ratingScore" /></div>
+                <div class="fg"><label>Happy Customers Count Text</label><input type="text" data-cms-input="ratingCount" /></div>
+              </div>
+              <div class="form-grid-2">
+                <div class="fg"><label>Display MRP (e.g. ₹2,999)</label><input type="text" data-cms-input="heroMrp" /></div>
+                <div class="fg"><label>Display Sale Price (e.g. ₹2,799)</label><input type="text" data-cms-input="heroPrice" /></div>
+                <div class="fg"><label>Price Tag Badge</label><input type="text" data-cms-input="heroPriceTag" /></div>
+                <div class="fg"><label>Savings Text</label><input type="text" data-cms-input="heroSavings" /></div>
+              </div>
+              <div class="form-grid-2">
+                <div class="fg"><label>Main CTA Button Text</label><input type="text" data-cms-input="heroCtaText" /></div>
+                <div class="fg"><label>Main CTA Sub Text</label><input type="text" data-cms-input="heroCtaSub" /></div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Benefits & Gift Card -->
+          <details class="cms-group card">
+            <summary>✅ Benefits Card & Free Gift Box</summary>
+            <div class="cms-group-body admin-form">
+              <div class="fg"><label>Benefits Card Title</label><input type="text" data-cms-input="benefitsTitle" /></div>
+              <div class="form-grid-2">
+                <div class="fg"><label>Benefit 1</label><input type="text" data-cms-input="benefit1" /></div>
+                <div class="fg"><label>Benefit 2</label><input type="text" data-cms-input="benefit2" /></div>
+                <div class="fg"><label>Benefit 3</label><input type="text" data-cms-input="benefit3" /></div>
+                <div class="fg"><label>Benefit 4</label><input type="text" data-cms-input="benefit4" /></div>
+              </div>
+              <div class="form-grid-2">
+                <div class="fg"><label>Gift Box Header</label><input type="text" data-cms-input="giftBoxHeader" /></div>
+                <div class="fg"><label>Gift Box Title</label><input type="text" data-cms-input="giftBoxTitle" /></div>
+                <div class="fg"><label>Gift Bullet 1</label><input type="text" data-cms-input="giftBullet1" /></div>
+                <div class="fg"><label>Gift Bullet 2</label><input type="text" data-cms-input="giftBullet2" /></div>
+              </div>
+              <div class="fg"><label>Gift Box Footer Note</label><input type="text" data-cms-input="giftBoxFoot" /></div>
+            </div>
+          </details>
+
+          <!-- Customer Captions & Herbs -->
+          <details class="cms-group card">
+            <summary>🌿 Happy Customers Captions & 9 Herbs Cards</summary>
+            <div class="cms-group-body admin-form">
+              <div class="form-grid-2">
+                <div class="fg"><label>Customers Section Title</label><input type="text" data-cms-input="customersTitle" /></div>
+                <div class="fg"><label>Customers Subtitle</label><input type="text" data-cms-input="customersSub" /></div>
+                <div class="fg"><label>Customer Photo 1 Caption</label><input type="text" data-cms-input="customer1Cap" /></div>
+                <div class="fg"><label>Customer Photo 2 Caption</label><input type="text" data-cms-input="customer2Cap" /></div>
+                <div class="fg"><label>Customer Photo 3 Caption</label><input type="text" data-cms-input="customer3Cap" /></div>
+                <div class="fg"><label>Customer Photo 4 Caption</label><input type="text" data-cms-input="customer4Cap" /></div>
+              </div>
+              <hr class="cms-hr" />
+              <div class="form-grid-2">
+                <div class="fg"><label>Herbs Section Title</label><input type="text" data-cms-input="herbsTitle" /></div>
+                <div class="fg"><label>Herbs Subtitle</label><input type="text" data-cms-input="herbsSub" /></div>
+                <div class="fg"><label>Herb 1 Title</label><input type="text" data-cms-input="herb1Title" /></div>
+                <div class="fg"><label>Herb 1 Description</label><input type="text" data-cms-input="herb1Desc" /></div>
+                <div class="fg"><label>Herb 2 Title</label><input type="text" data-cms-input="herb2Title" /></div>
+                <div class="fg"><label>Herb 2 Description</label><input type="text" data-cms-input="herb2Desc" /></div>
+                <div class="fg"><label>Herb 3 Title</label><input type="text" data-cms-input="herb3Title" /></div>
+                <div class="fg"><label>Herb 3 Description</label><input type="text" data-cms-input="herb3Desc" /></div>
+                <div class="fg"><label>Herb 4 Title</label><input type="text" data-cms-input="herb4Title" /></div>
+                <div class="fg"><label>Herb 4 Description</label><input type="text" data-cms-input="herb4Desc" /></div>
+              </div>
+            </div>
+          </details>
+
+          <!-- How to Use, Doctor & Specs -->
+          <details class="cms-group card">
+            <summary>👩‍⚕️ How to Use Guide, Doctor Card & Specifications</summary>
+            <div class="cms-group-body admin-form">
+              <div class="form-grid-2">
+                <div class="fg"><label>Guide Badge</label><input type="text" data-cms-input="htuBadge" /></div>
+                <div class="fg"><label>Guide Title</label><input type="text" data-cms-input="htuTitle" /></div>
+              </div>
+              <div class="form-grid-3">
+                <div class="fg"><label>Step 1 Text</label><input type="text" data-cms-input="step1Text" /></div>
+                <div class="fg"><label>Step 2 Text</label><input type="text" data-cms-input="step2Text" /></div>
+                <div class="fg"><label>Step 3 Text</label><input type="text" data-cms-input="step3Text" /></div>
+              </div>
+              <div class="form-grid-2">
+                <div class="fg"><label>Tip 1 Heading</label><input type="text" data-cms-input="htuTip1Head" /></div>
+                <div class="fg"><label>Tip 1 Text</label><input type="text" data-cms-input="htuTip1Text" /></div>
+                <div class="fg"><label>Tip 2 Heading</label><input type="text" data-cms-input="htuTip2Head" /></div>
+                <div class="fg"><label>Tip 2 Text</label><input type="text" data-cms-input="htuTip2Text" /></div>
+                <div class="fg"><label>Doctor Card Title</label><input type="text" data-cms-input="doctorTitle" /></div>
+                <div class="fg"><label>Doctor Card Description</label><input type="text" data-cms-input="doctorDesc" /></div>
+              </div>
+              <hr class="cms-hr" />
+              <div class="form-grid-2">
+                <div class="fg"><label>Spec 1 Label</label><input type="text" data-cms-input="spec1Key" /></div>
+                <div class="fg"><label>Spec 1 Value</label><input type="text" data-cms-input="spec1Val" /></div>
+                <div class="fg"><label>Spec 2 Label</label><input type="text" data-cms-input="spec2Key" /></div>
+                <div class="fg"><label>Spec 2 Value</label><input type="text" data-cms-input="spec2Val" /></div>
+                <div class="fg"><label>Spec 3 Label</label><input type="text" data-cms-input="spec3Key" /></div>
+                <div class="fg"><label>Spec 3 Value</label><input type="text" data-cms-input="spec3Val" /></div>
+                <div class="fg"><label>Spec 4 Label</label><input type="text" data-cms-input="spec4Key" /></div>
+                <div class="fg"><label>Spec 4 Value</label><input type="text" data-cms-input="spec4Val" /></div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Final Combo Offer & Footer -->
+          <details class="cms-group card">
+            <summary>🎁 Final Combo Offer Box & Footer</summary>
+            <div class="cms-group-body admin-form">
+              <div class="fg"><label>Offer Box Title</label><input type="text" data-cms-input="offerTitle" /></div>
+              <div class="fg"><label>Offer Box Description</label><textarea rows="2" data-cms-input="offerDesc"></textarea></div>
+              <div class="form-grid-3">
+                <div class="fg"><label>Combo Main Product Name</label><input type="text" data-cms-input="comboMainName" /></div>
+                <div class="fg"><label>Combo Free Gift Name</label><input type="text" data-cms-input="comboGiftName" /></div>
+                <div class="fg"><label>Combo Gift MRP (e.g. ₹999)</label><input type="text" data-cms-input="comboGiftValue" /></div>
+              </div>
+              <div class="fg"><label>Footer Brand Name</label><input type="text" data-cms-input="footerBrand" /></div>
+              <div class="fg"><label>Footer Disclaimer</label><textarea rows="2" data-cms-input="footerDisclaimer"></textarea></div>
+            </div>
+          </details>
+
+          <!-- FAQs Manager -->
+          <details class="cms-group card">
+            <summary>❓ FAQs Manager (Add, Edit or Delete Questions)</summary>
+            <div class="cms-group-body admin-form">
+              <div id="cmsFaqList" class="cms-faq-list"></div>
+              <button type="button" id="addFaqRowBtn" class="btn btn-secondary btn-sm" style="width:fit-content;">+ Add New FAQ</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="cms-save-footer">
+          <button type="button" id="saveAllContentBtnBottom" class="btn btn-primary">💾 Save All Text & FAQs Live</button>
+        </div>
+      </section>
+
+      <!-- ===== TAB: STORE SETTINGS & CHANGE PASSWORD ===== -->
       <section class="tab-panel" id="tab-settings">
-        <div class="card settings-card">
-          <h3>Live Store Settings</h3>
-          <p class="muted">Changes saved here sync directly to the customer landing page in real time.</p>
+        <div class="settings-stack">
+          <div class="card settings-card">
+            <h3>Live Store Settings</h3>
+            <p class="muted">Changes saved here sync directly to the customer landing page in real time.</p>
 
-          <form id="settingsForm" class="admin-form">
-            <div class="fg">
-              <label for="setAnnouncement">Top Announcement Strip Text</label>
-              <input type="text" id="setAnnouncement" placeholder="🎁 हर Online Full Payment पर ₹999 की एक्यूप्रेशर स्लीपर बिल्कुल FREE!" />
-            </div>
+            <form id="settingsForm" class="admin-form">
+              <div class="fg">
+                <label for="setAnnouncement">Top Announcement Strip Text</label>
+                <input type="text" id="setAnnouncement" placeholder="🎁 हर Online Full Payment पर ₹999 की एक्यूप्रेशर स्लीपर बिल्कुल FREE!" />
+              </div>
 
-            <div class="form-grid-2">
-              <div class="fg">
-                <label for="setStock">Remaining Stock Alert Number</label>
-                <input type="number" id="setStock" min="1" max="999" />
+              <div class="form-grid-2">
+                <div class="fg">
+                  <label for="setStock">Remaining Stock Alert Number</label>
+                  <input type="number" id="setStock" min="1" max="999" />
+                </div>
+                <div class="fg">
+                  <label for="setWhatsapp">WhatsApp Business Number (with 91)</label>
+                  <input type="text" id="setWhatsapp" placeholder="919876543210" />
+                </div>
               </div>
-              <div class="fg">
-                <label for="setWhatsapp">WhatsApp Business Number (with 91)</label>
-                <input type="text" id="setWhatsapp" placeholder="919876543210" />
-              </div>
-            </div>
 
-            <div class="fg">
-              <label for="setWaMessage">Default WhatsApp Greeting Message</label>
-              <input type="text" id="setWaMessage" />
-            </div>
+              <div class="fg">
+                <label for="setWaMessage">Default WhatsApp Greeting Message</label>
+                <input type="text" id="setWaMessage" />
+              </div>
 
-            <div class="form-grid-2">
-              <div class="fg">
-                <label for="setGiftName">Prepaid Free Gift Name</label>
-                <input type="text" id="setGiftName" placeholder="Acupressure Health Slipper" />
+              <div class="form-grid-2">
+                <div class="fg">
+                  <label for="setGiftName">Prepaid Free Gift Name</label>
+                  <input type="text" id="setGiftName" placeholder="Acupressure Health Slipper" />
+                </div>
+                <div class="fg">
+                  <label for="setGiftValue">Free Gift Value (₹)</label>
+                  <input type="number" id="setGiftValue" min="0" />
+                </div>
               </div>
-              <div class="fg">
-                <label for="setGiftValue">Free Gift Value (₹)</label>
-                <input type="number" id="setGiftValue" min="0" />
-              </div>
-            </div>
 
-            <div class="form-grid-2">
-              <div class="fg">
-                <label for="setEmail">Support Email</label>
-                <input type="email" id="setEmail" placeholder="care@aaryogyawell.in" />
+              <div class="form-grid-2">
+                <div class="fg">
+                  <label for="setEmail">Support Email</label>
+                  <input type="email" id="setEmail" placeholder="care@aarogyawell.com" />
+                </div>
+                <div class="fg">
+                  <label for="setAddress">Business Address (Footer)</label>
+                  <input type="text" id="setAddress" placeholder="India" />
+                </div>
               </div>
-              <div class="fg">
-                <label for="setAddress">Business Address (Footer)</label>
-                <input type="text" id="setAddress" placeholder="India" />
-              </div>
-            </div>
 
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary">Save Live Settings</button>
-            </div>
-          </form>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Live Settings</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Change Admin Password Card -->
+          <div class="card settings-card">
+            <h3>🔐 Change Admin Password</h3>
+            <p class="muted">Update your login password anytime.</p>
+
+            <form id="changePasswordForm" class="admin-form">
+              <div class="fg">
+                <label for="cpCurrent">Current Password</label>
+                <input type="password" id="cpCurrent" autocomplete="current-password" placeholder="Enter current password" required />
+              </div>
+              <div class="form-grid-2">
+                <div class="fg">
+                  <label for="cpNew">New Password (min 6 characters)</label>
+                  <input type="password" id="cpNew" autocomplete="new-password" minlength="6" placeholder="Enter new password" required />
+                </div>
+                <div class="fg">
+                  <label for="cpConfirm">Confirm New Password</label>
+                  <input type="password" id="cpConfirm" autocomplete="new-password" minlength="6" placeholder="Re-enter new password" required />
+                </div>
+              </div>
+              <div id="cpStatus" class="login-error" role="status"></div>
+              <div class="form-actions">
+                <button type="submit" id="cpBtn" class="btn btn-primary">Update Password</button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
     </div>

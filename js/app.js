@@ -433,6 +433,62 @@ try {
     },
     (err) => console.warn("Reviews sync skipped:", err.code)
   );
+
+  // 4. Live Page Content (text blocks + FAQs) & Individual Image Slots
+  const IMAGE_SLOTS = [
+    "heroBanner", "productBottle", "slipper", "doctorAvatar",
+    "customer1", "customer2", "customer3", "customer4",
+    "herb1", "herb2", "herb3", "herb4",
+    "step1", "step2", "step3"
+  ];
+
+  onSnapshot(
+    doc(db, "settings", "content"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+      Object.keys(data).forEach((key) => {
+        if (key === "faqs" || key === "updatedAt") return;
+        const val = data[key];
+        if (typeof val === "string" && val.trim() !== "") {
+          document.querySelectorAll(`[data-cms="${key}"]`).forEach((el) => {
+            el.textContent = val;
+          });
+        }
+      });
+      if (Array.isArray(data.faqs) && data.faqs.length) {
+        const faqList = document.getElementById("faqList");
+        if (faqList) {
+          faqList.innerHTML = data.faqs
+            .filter((f) => f && f.q && f.a)
+            .map(
+              (f, idx) => `
+              <details class="faq-item"${idx === 0 ? " open" : ""}>
+                <summary>${escapeHtml(f.q)}</summary>
+                <div class="faq-answer">${escapeHtml(f.a)}</div>
+              </details>`
+            )
+            .join("");
+        }
+      }
+    },
+    (err) => console.warn("Content sync skipped:", err.code)
+  );
+
+  IMAGE_SLOTS.forEach((slot) => {
+    onSnapshot(
+      doc(db, "settings", "img_" + slot),
+      (snap) => {
+        if (!snap.exists()) return;
+        const src = sanitizeImageUrl(snap.data().url);
+        if (!src) return;
+        document.querySelectorAll(`[data-img-slot="${slot}"]`).forEach((img) => {
+          img.src = src;
+        });
+      },
+      () => {}
+    );
+  });
 } catch (e) {
   console.warn("Firebase live listeners unavailable:", e);
 }
