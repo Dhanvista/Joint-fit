@@ -11,7 +11,7 @@ window.AARYOGYAWELL_CONFIG = {
   whatsappNumber: "917268985553",
   whatsappMessage: "नमस्ते Aaryogyawell टीम, मुझे Joint Pain Oil के बारे में जानकारी / ऑर्डर चाहिए।",
 
-  supportEmail: "info@aarogyawell.com",
+  supportEmail: "contact@aarogyawell.com",
   companyAddress: "India",
 
   announcementText: "🎁 हर Online Full Payment पर ₹999 की एक्यूप्रेशर स्लीपर बिल्कुल FREE!",
