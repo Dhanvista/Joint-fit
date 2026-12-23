@@ -1829,14 +1829,85 @@ body.in-order-form .floating-wa {
 
 .catalog-cart-btn {
   border: 1.5px solid var(--lm-primary);
-  border-radius: 8px;
-  background: #ffffff;
+  border-radius: 9px;
+  background: #f0f5ff;
   color: var(--lm-primary-deep);
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 7px 10px;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.catalog-cart-btn:hover {
+  background: var(--lm-primary);
+  color: #ffffff;
+}
+
+.catalog-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--lm-accent-green);
+  border-radius: 9px;
+  background: #f0fdf4;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.catalog-stepper button {
+  width: 29px;
+  height: 30px;
+  border: none;
+  background: #dcfce7;
+  color: #14532d;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.catalog-stepper span {
+  min-width: 26px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 900;
+  color: #14532d;
+}
+
+.catalog-img-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.catalog-img-wrap .card-plus-fab {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: var(--lm-solid-orange);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(234, 88, 12, 0.38);
+}
+
+.catalog-img-wrap .card-plus-fab.in-cart {
+  background: var(--lm-accent-green);
+  font-size: 12px;
+  font-family: var(--font-num);
 }
 
 .sticky-btn-row {

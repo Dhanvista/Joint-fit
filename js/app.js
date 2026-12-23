@@ -298,6 +298,8 @@ function renderCartUI() {
 
   updateSummary();
   renderOnlinePaymentBox();
+  renderExtraCatalog();
+  renderPackOptions();
 }
 
 // Event delegation for cart buttons
@@ -620,19 +622,33 @@ const packOptionsWrap = document.getElementById("packOptions");
 const catalogSection = document.getElementById("dynamicProductsSection");
 const catalogGrid = document.getElementById("catalogGrid");
 
+function getItemQty(productId) {
+  const found = cart.find((c) => c.id === productId);
+  return found ? Math.max(0, Number(found.qty) || 0) : 0;
+}
+
 function renderPackOptions() {
   if (!packOptionsWrap) return;
   packOptionsWrap.innerHTML = "";
   liveProducts.forEach((pack) => {
-    const label = document.createElement("label");
-    label.className = "option-card";
+    const qty = getItemQty(pack.id);
+    const label = document.createElement("div");
+    label.className = "option-card" + (qty > 0 ? " selected" : "");
     label.innerHTML = `
       <span class="option-card-left">
         <span class="option-title" style="display:block;">${escapeHtml(pack.label || pack.name)}<br><span class="option-sub">${escapeHtml(pack.badge || "Free Delivery + COD")}</span></span>
       </span>
       <span style="display:flex;align-items:center;gap:8px;">
         <span class="option-price"><s>${inr(pack.mrp)}</s>${inr(pack.price)}</span>
-        <button type="button" class="catalog-cart-btn" data-quick-add="${escapeHtml(pack.id)}">+ Add</button>
+        ${
+          qty > 0
+            ? `<div class="catalog-stepper">
+                <button type="button" data-qty-dec="${escapeHtml(pack.id)}" aria-label="Decrease">−</button>
+                <span>${qty}</span>
+                <button type="button" data-qty-inc="${escapeHtml(pack.id)}" aria-label="Increase">+</button>
+              </div>`
+            : `<button type="button" class="catalog-cart-btn" data-quick-add="${escapeHtml(pack.id)}">+ Add</button>`
+        }
       </span>
     `;
     packOptionsWrap.appendChild(label);
@@ -648,25 +664,29 @@ function renderPackOptions() {
 
 function renderExtraCatalog() {
   if (!catalogSection || !catalogGrid) return;
-  const extraProducts = liveProducts.filter(
-    (p) => !["joint-pain-oil-1", "joint-pain-oil-2"].includes(p.id)
-  );
-  if (!extraProducts.length) {
+  if (!liveProducts.length) {
     catalogSection.hidden = true;
     return;
   }
 
-  catalogGrid.innerHTML = extraProducts
+  // Show ALL active products in the crisp menu grid with Swiggy-style + Add to Cart & live qty stepper
+  catalogGrid.innerHTML = liveProducts
     .map((p) => {
       const imgUrl = sanitizeImageUrl(p.image) || "images/product-bottle.jpg";
       const savings = Math.max(0, Number(p.mrp || 0) - Number(p.price || 0));
       const badgeText = p.badge || (savings > 0 ? `₹${savings} बचत` : "100% आयुर्वेदिक");
+      const qty = getItemQty(p.id);
       return `
         <article class="catalog-card">
-          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" data-zoom-img />
+          <div class="catalog-img-wrap">
+            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" data-zoom-img />
+            <button type="button" class="card-plus-fab ${qty > 0 ? "in-cart" : ""}" data-cat-add="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to cart">
+              ${qty > 0 ? qty : "+"}
+            </button>
+          </div>
           <div class="catalog-info">
             <span class="catalog-badge">${escapeHtml(badgeText)}</span>
-            <h3>${escapeHtml(p.name)}</h3>
+            <h3>${escapeHtml(p.name)}${p.volume ? ` (${escapeHtml(p.volume)})` : ""}</h3>
             ${p.description ? `<p class="catalog-desc">${escapeHtml(p.description)}</p>` : ""}
             <div class="catalog-buy-row">
               <span class="catalog-price">
@@ -674,8 +694,15 @@ function renderExtraCatalog() {
                 ${inr(p.price)}
               </span>
               <div class="catalog-actions">
-                <button type="button" class="catalog-cart-btn" data-cat-add="${escapeHtml(p.id)}">+ Cart</button>
-                <button type="button" class="catalog-buy-btn" data-cat-buy="${escapeHtml(p.id)}">BUY NOW</button>
+                ${
+                  qty > 0
+                    ? `<div class="catalog-stepper">
+                        <button type="button" data-qty-dec="${escapeHtml(p.id)}" aria-label="Decrease">−</button>
+                        <span>${qty}</span>
+                        <button type="button" data-qty-inc="${escapeHtml(p.id)}" aria-label="Increase">+</button>
+                      </div>`
+                    : `<button type="button" class="catalog-cart-btn" data-cat-add="${escapeHtml(p.id)}">+ Add to Cart</button>`
+                }
               </div>
             </div>
           </div>
@@ -686,12 +713,6 @@ function renderExtraCatalog() {
 
   catalogGrid.querySelectorAll("[data-cat-add]").forEach((btn) => {
     btn.addEventListener("click", () => addToCart(btn.dataset.catAdd, false));
-  });
-  catalogGrid.querySelectorAll("[data-cat-buy]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      addToCart(btn.dataset.catBuy, false);
-      scrollToOrderForm();
-    });
   });
 
   catalogSection.hidden = false;
@@ -748,6 +769,20 @@ function updateSummary() {
     }
   }
   if (sumTotal) sumTotal.textContent = inr(displayPrice);
+
+  // Also keep sticky bottom bar synced with live cart total & item count
+  const { totalQty } = getCartTotals();
+  const stickyNow = document.querySelector(".sticky-now");
+  const stickyBtn = document.querySelector(".sticky-btn");
+  if (stickyNow) {
+    stickyNow.textContent = totalQty > 0 ? inr(totalPrice) : inr(displayPrice);
+  }
+  if (stickyBtn) {
+    stickyBtn.textContent =
+      totalQty > 0
+        ? `ऑर्डर करें (${totalQty} आइटम • ${inr(totalPrice)}) →`
+        : "BUY NOW • अभी ऑर्डर करें";
+  }
 }
 
 document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
