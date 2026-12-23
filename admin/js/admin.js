@@ -22,7 +22,7 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   updatePassword
-} from "../../js/firebase-init.js?v=2";
+} from "../../js/firebase-init.js?v=3";
 
 // ---------- Default Seed Data ----------
 const DEFAULT_PRODUCTS = [
@@ -398,6 +398,7 @@ const TAB_META = {
   products: ["Products Manager", "Add, edit or hide products live on the landing page"],
   reviews: ["Reviews Manager", "Edit existing reviews or add new customer feedback"],
   content: ["Page Content & Images", "Change any photo, headline, herb, step, spec or FAQ live"],
+  payments: ["Payments & QR", "Manage COD, UPI ID, PhonePe/GPay/Paytm QR, Bank & custom payment links"],
   settings: ["Settings & Password", "Update live store settings and change your admin password"]
 };
 
@@ -533,8 +534,35 @@ function startRealtimeListeners() {
     unsubscribers.push(imgUnsub);
   });
 
+  // 7. Payment Methods & QR config
+  const paymentsUnsub = onSnapshot(doc(db, "settings", "payment"), (snap) => {
+    const p = snap.exists() ? snap.data() : {};
+    document.getElementById("payCodEnabled").checked = p.codEnabled !== false;
+    document.getElementById("payCodTitle").value = p.codTitle || "Cash on Delivery (COD)";
+    document.getElementById("payCodSub").value = p.codSub || "पार्सल मिलने पर पैसा दें";
+    document.getElementById("payPrepaidEnabled").checked = p.prepaidEnabled !== false;
+    document.getElementById("payUpiId").value = p.upiId || "";
+    document.getElementById("payUpiName").value = p.upiName || "Aaryogya Wellness";
+    document.getElementById("payQrUrl").value = p.qrUrl || "";
+    setPayQrPreview(p.qrUrl || "");
+    document.getElementById("payShowGpay").checked = p.showGpay !== false;
+    document.getElementById("payShowPhonepe").checked = p.showPhonepe !== false;
+    document.getElementById("payShowPaytm").checked = p.showPaytm !== false;
+    document.getElementById("payRequireUtr").checked = Boolean(p.requireUtr);
+    document.getElementById("payInstructions").value = p.instructions || "";
+    document.getElementById("payBankEnabled").checked = Boolean(p.bankEnabled);
+    document.getElementById("payBankHolder").value = p.bankHolder || "";
+    document.getElementById("payBankName").value = p.bankName || "";
+    document.getElementById("payBankAccount").value = p.bankAccount || "";
+    document.getElementById("payBankIfsc").value = p.bankIfsc || "";
+    document.getElementById("payCustomEnabled").checked = Boolean(p.customEnabled);
+    document.getElementById("payCustomLabel").value = p.customLabel || "";
+    document.getElementById("payCustomUrl").value = p.customUrl || "";
+    document.getElementById("payCustomNote").value = p.customNote || "";
+  });
+
   renderCmsImages();
-  unsubscribers.push(ordersUnsub, productsUnsub, reviewsUnsub, settingsUnsub, contentUnsub);
+  unsubscribers.push(ordersUnsub, productsUnsub, reviewsUnsub, settingsUnsub, contentUnsub, paymentsUnsub);
 }
 
 // ---------- Orders Filtering, KPIs & Rendering ----------
@@ -559,7 +587,7 @@ function getFilteredOrders() {
       if (dt === "30D" && now - od > 30 * 86400000) return false;
     }
     if (q) {
-      const hay = [o.orderId, o.fullName, o.phone, o.city, o.state, o.pincode, o.trackingId, o.packLabel]
+      const hay = [o.orderId, o.fullName, o.phone, o.city, o.state, o.pincode, o.trackingId, o.packLabel, o.utrNumber]
         .join(" ")
         .toLowerCase();
       if (!hay.includes(q)) return false;
@@ -647,11 +675,13 @@ function renderOrdersDashboard() {
           <td>
             <div><strong>${escapeHtml(o.packLabel)}</strong></div>
             <div class="cell-sub">Qty: ${escapeHtml(o.quantity || 1)}</div>
+            ${Array.isArray(o.items) && o.items.length > 1 ? `<div class="cell-sub">${o.items.map((it) => `${escapeHtml(it.name)} ×${escapeHtml(it.qty)}`).join(", ")}</div>` : ""}
             ${o.trackingId ? `<div class="cell-sub">AWB: ${escapeHtml(o.trackingId)}</div>` : ""}
           </td>
           <td>
             <div><strong>${inr(o.amount)}</strong></div>
             <span class="pay-pill ${pType === "PREPAID" ? "prepaid" : "cod"}">${pType === "PREPAID" ? "PREPAID" : "COD"}</span>
+            ${o.utrNumber ? `<div class="cell-sub"><strong>UTR:</strong> ${escapeHtml(o.utrNumber)}</div>` : ""}
             ${o.freeGift && o.freeGift !== "No" ? `<br><span class="gift-tag">🎁 ${escapeHtml(o.freeGift)}</span>` : ""}
           </td>
           <td>
@@ -730,6 +760,8 @@ function openOrderModal(docId) {
     <div style="grid-column: 1 / -1;"><span>Full Delivery Address</span><strong>${escapeHtml(`${o.address}, ${o.city}, ${o.state} - ${o.pincode}`)}</strong></div>
     <div><span>Selected Product / Pack</span><strong>${escapeHtml(o.packLabel)} (Qty: ${escapeHtml(o.quantity || 1)})</strong></div>
     <div><span>Amount & Payment</span><strong>${inr(o.amount)} — ${escapeHtml(o.paymentMethod)}</strong></div>
+    ${o.utrNumber ? `<div><span>UTR / Transaction ID</span><strong>${escapeHtml(o.utrNumber)}</strong></div>` : ""}
+    ${Array.isArray(o.items) && o.items.length ? `<div style="grid-column: 1 / -1;"><span>Cart Items</span><strong>${o.items.map((it) => `${escapeHtml(it.name)} × ${escapeHtml(it.qty)} (${inr(it.lineTotal)})`).join(" | ")}</strong></div>` : ""}
     <div><span>Free Gift</span><strong>${escapeHtml(o.freeGift || "No")}</strong></div>
     <div><span>UTM Source / Campaign</span><strong>${escapeHtml([o.utmSource, o.utmCampaign].filter(Boolean).join(" / ") || "Direct")}</strong></div>
   `;
@@ -773,9 +805,13 @@ function buildExportRows(orders) {
     "State": o.state || "",
     "Pincode": String(o.pincode || ""),
     "Product / Pack": o.packLabel || "",
+    "Items Breakdown": Array.isArray(o.items) && o.items.length
+      ? o.items.map((it) => `${it.name} x${it.qty} (${it.lineTotal})`).join("; ")
+      : o.packLabel || "",
     "Quantity": Number(o.quantity) || 1,
     "Amount (INR)": Number(o.amount) || 0,
     "Payment Method": o.paymentMethod || "",
+    "UTR / Txn ID": String(o.utrNumber || ""),
     "Free Gift": o.freeGift || "No",
     "Courier": o.courier || "",
     "Tracking / AWB": o.trackingId || "",
@@ -1308,6 +1344,85 @@ document.getElementById("changePasswordForm").addEventListener("submit", async (
   } finally {
     btn.disabled = false;
     btn.textContent = "Update Password";
+  }
+});
+
+// ---------- Payments & QR Manager ----------
+function setPayQrPreview(url) {
+  const prev = document.getElementById("payQrPreview");
+  const resolved = resolveAdminImagePath(url);
+  if (resolved) {
+    prev.src = resolved;
+    prev.hidden = false;
+  } else {
+    prev.src = "";
+    prev.hidden = true;
+  }
+}
+
+document.getElementById("payQrUrl").addEventListener("input", (e) => setPayQrPreview(e.target.value));
+document.getElementById("payQrClear").addEventListener("click", () => {
+  document.getElementById("payQrUrl").value = "";
+  setPayQrPreview("");
+});
+
+document.getElementById("payQrFile").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    // Keep QR code crisp and scannable (higher quality, compact PNG/JPEG)
+    const dataUrl = await compressImageFile(file, 720, 0.9);
+    document.getElementById("payQrUrl").value = dataUrl;
+    setPayQrPreview(dataUrl);
+    showToast("QR code ready — click Save Payment Methods Live!", "success");
+  } catch (err) {
+    showToast("Could not process QR image.", "error");
+  }
+});
+
+document.getElementById("paymentsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    codEnabled: document.getElementById("payCodEnabled").checked,
+    codTitle: document.getElementById("payCodTitle").value.trim() || "Cash on Delivery (COD)",
+    codSub: document.getElementById("payCodSub").value.trim() || "पार्सल मिलने पर पैसा दें",
+    prepaidEnabled: document.getElementById("payPrepaidEnabled").checked,
+    upiId: document.getElementById("payUpiId").value.trim(),
+    upiName: document.getElementById("payUpiName").value.trim() || "Aaryogya Wellness",
+    qrUrl: document.getElementById("payQrUrl").value.trim(),
+    showGpay: document.getElementById("payShowGpay").checked,
+    showPhonepe: document.getElementById("payShowPhonepe").checked,
+    showPaytm: document.getElementById("payShowPaytm").checked,
+    requireUtr: document.getElementById("payRequireUtr").checked,
+    instructions: document.getElementById("payInstructions").value.trim(),
+    bankEnabled: document.getElementById("payBankEnabled").checked,
+    bankHolder: document.getElementById("payBankHolder").value.trim(),
+    bankName: document.getElementById("payBankName").value.trim(),
+    bankAccount: document.getElementById("payBankAccount").value.trim(),
+    bankIfsc: document.getElementById("payBankIfsc").value.trim().toUpperCase(),
+    customEnabled: document.getElementById("payCustomEnabled").checked,
+    customLabel: document.getElementById("payCustomLabel").value.trim(),
+    customUrl: document.getElementById("payCustomUrl").value.trim(),
+    customNote: document.getElementById("payCustomNote").value.trim(),
+    updatedAt: serverTimestamp()
+  };
+
+  if (!payload.codEnabled && !payload.prepaidEnabled) {
+    showToast("At least one payment method (COD or Online) must be enabled.", "error");
+    return;
+  }
+
+  const btn = document.getElementById("savePaymentsBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+  try {
+    await setDoc(doc(db, "settings", "payment"), payload, { merge: true });
+    showToast("Payment methods & QR updated live!", "success");
+  } catch (err) {
+    showToast("Save payment failed: " + err.code, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💾 Save Payment Methods Live";
   }
 });
 

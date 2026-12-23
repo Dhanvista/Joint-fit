@@ -1,8 +1,8 @@
 /**
  * Aaryogyawell Customer Landing Page (100% Customer-Dedicated)
- * Connected in real time 24/7 to Firebase Cloud Firestore (`aaryogya-wellness`):
- * - Streams live active products, visible customer reviews, and store offer settings.
- * - Submits customer orders securely (create-only) straight to Firestore `orders`.
+ * - Live real-time sync with Firebase Cloud Firestore (`aaryogya-wellness`):
+ *   products, reviews, store settings, full CMS content/images, and payment/QR config.
+ * - Minimal-click Shopping Cart + Express Checkout + UPI/QR/Bank/Custom payment options.
  */
 import {
   db,
@@ -13,9 +13,10 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js?v=2";
+} from "./firebase-init.js?v=3";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
+const CART_KEY = "aw_cart_v1";
 
 // ---------- Helpers ----------
 function inr(num) {
@@ -50,6 +51,22 @@ function sanitizeImageUrl(url) {
   return "";
 }
 
+function sanitizeLinkUrl(url) {
+  if (!url) return "";
+  const trimmed = String(url).trim();
+  return trimmed.startsWith("https://") || trimmed.startsWith("http://") ? trimmed : "";
+}
+
+let toastTimer;
+function showCartToast(msg) {
+  const el = document.getElementById("cartToast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
 // Capture UTM tracking params
 const params = new URLSearchParams(window.location.search);
 const utmData = {
@@ -60,7 +77,7 @@ const utmData = {
   pageUrl: window.location.href
 };
 
-// Mutable runtime store config (synced from Firestore `settings/store`)
+// Runtime state
 let liveSettings = {
   whatsappNumber: cfg.whatsappNumber,
   whatsappMessage: cfg.whatsappMessage,
@@ -72,19 +89,259 @@ let liveSettings = {
   freeGiftValue: cfg.freeGift.value
 };
 
-let liveProducts = [...cfg.packs];
-let selectedPack = liveProducts[0];
-let selectedPayment = "COD";
+let livePayment = {
+  codEnabled: true,
+  codTitle: "Cash on Delivery (COD)",
+  codSub: "पार्सल मिलने पर पैसा दें",
+  prepaidEnabled: true,
+  upiId: "",
+  upiName: "Aaryogya Wellness",
+  qrUrl: "",
+  showGpay: true,
+  showPhonepe: true,
+  showPaytm: true,
+  requireUtr: false,
+  instructions: "",
+  bankEnabled: false,
+  bankHolder: "",
+  bankName: "",
+  bankAccount: "",
+  bankIfsc: "",
+  customEnabled: false,
+  customLabel: "",
+  customUrl: "",
+  customNote: ""
+};
 
-// ---------- Apply Settings to DOM ----------
+let liveProducts = [...cfg.packs];
+let selectedPayment = "COD";
+let cart = [];
+
+try {
+  const savedCart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+  if (Array.isArray(savedCart)) cart = savedCart;
+} catch (_) {
+  cart = [];
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  } catch (_) {}
+}
+
+function getCartTotals() {
+  let totalQty = 0;
+  let totalMrp = 0;
+  let totalPrice = 0;
+  const items = cart.map((item) => {
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const price = Number(item.price) || 0;
+    const mrp = Number(item.mrp) || price;
+    totalQty += qty;
+    totalMrp += mrp * qty;
+    totalPrice += price * qty;
+    return {
+      id: item.id,
+      name: item.name,
+      price,
+      mrp,
+      qty,
+      image: item.image || "images/product-bottle.jpg",
+      lineTotal: price * qty
+    };
+  });
+  return { items, totalQty, totalMrp, totalPrice };
+}
+
+function addToCart(productId, openDrawer = false) {
+  const prod = liveProducts.find((p) => p.id === productId) || liveProducts[0];
+  if (!prod) return;
+  const existing = cart.find((c) => c.id === prod.id);
+  if (existing) {
+    existing.qty = Math.min(20, (Number(existing.qty) || 1) + 1);
+  } else {
+    cart.push({
+      id: prod.id,
+      name: prod.shortLabel || prod.name,
+      price: Number(prod.price) || 0,
+      mrp: Number(prod.mrp) || Number(prod.price) || 0,
+      qty: 1,
+      image: sanitizeImageUrl(prod.image) || "images/product-bottle.jpg"
+    });
+  }
+  saveCart();
+  renderCartUI();
+  showCartToast(`✓ ${prod.shortLabel || prod.name} कार्ट में जुड़ गया!`);
+  if (openDrawer) openCartDrawer();
+}
+
+function updateCartQty(productId, delta) {
+  const idx = cart.findIndex((c) => c.id === productId);
+  if (idx === -1) return;
+  const next = (Number(cart[idx].qty) || 1) + delta;
+  if (next <= 0) cart.splice(idx, 1);
+  else cart[idx].qty = Math.min(20, next);
+  saveCart();
+  renderCartUI();
+}
+
+function removeFromCart(productId) {
+  cart = cart.filter((c) => c.id !== productId);
+  saveCart();
+  renderCartUI();
+}
+
+function ensureCartNotEmpty() {
+  if (!cart.length && liveProducts.length) {
+    const p = liveProducts[0];
+    cart.push({
+      id: p.id,
+      name: p.shortLabel || p.name,
+      price: Number(p.price) || 0,
+      mrp: Number(p.mrp) || Number(p.price) || 0,
+      qty: 1,
+      image: sanitizeImageUrl(p.image) || "images/product-bottle.jpg"
+    });
+    saveCart();
+  }
+}
+
+// ---------- Cart Drawer ----------
+const cartDrawer = document.getElementById("cartDrawer");
+const cartBackdrop = document.getElementById("cartBackdrop");
+
+function openCartDrawer() {
+  renderCartUI();
+  if (cartDrawer) cartDrawer.hidden = false;
+  if (cartBackdrop) cartBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeCartDrawer() {
+  if (cartDrawer) cartDrawer.hidden = true;
+  if (cartBackdrop) cartBackdrop.hidden = true;
+  document.body.style.overflow = "";
+}
+
+document.getElementById("openCartBtn")?.addEventListener("click", openCartDrawer);
+document.getElementById("closeCartBtn")?.addEventListener("click", closeCartDrawer);
+cartBackdrop?.addEventListener("click", closeCartDrawer);
+document.getElementById("drawerCheckoutBtn")?.addEventListener("click", () => {
+  ensureCartNotEmpty();
+  renderCartUI();
+  closeCartDrawer();
+  scrollToOrderForm();
+});
+
+function renderCartUI() {
+  const { items, totalQty, totalPrice } = getCartTotals();
+
+  const stickyCount = document.getElementById("stickyCartCount");
+  if (stickyCount) stickyCount.textContent = String(totalQty);
+  const drawerCount = document.getElementById("drawerCartCount");
+  if (drawerCount) drawerCount.textContent = String(totalQty);
+  const drawerTotal = document.getElementById("drawerCartTotal");
+  if (drawerTotal) drawerTotal.textContent = inr(totalPrice);
+
+  // Drawer body
+  const drawerBody = document.getElementById("cartDrawerItems");
+  if (drawerBody) {
+    if (!items.length) {
+      drawerBody.innerHTML = `<div class="cart-empty">आपका कार्ट खाली है। नीचे प्रोडक्ट चुनकर ऑर्डर करें!</div>`;
+    } else {
+      drawerBody.innerHTML = items
+        .map(
+          (it) => `
+          <div class="drawer-item">
+            <img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name)}" />
+            <div class="drawer-item-info">
+              <div class="drawer-item-name">${escapeHtml(it.name)}</div>
+              <div class="drawer-item-price">${inr(it.price)} × ${it.qty} = ${inr(it.lineTotal)}</div>
+            </div>
+            <div class="qty-stepper">
+              <button type="button" data-qty-dec="${escapeHtml(it.id)}" aria-label="Decrease">−</button>
+              <span>${it.qty}</span>
+              <button type="button" data-qty-inc="${escapeHtml(it.id)}" aria-label="Increase">+</button>
+            </div>
+            <button type="button" class="drawer-item-del" data-cart-del="${escapeHtml(it.id)}" aria-label="Remove">×</button>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  // Inline mini cart inside order form
+  const formCartList = document.getElementById("formCartList");
+  if (formCartList) {
+    if (!items.length) {
+      formCartList.innerHTML = "";
+    } else {
+      formCartList.innerHTML = items
+        .map(
+          (it) => `
+          <div class="cart-mini-item">
+            <div class="cart-mini-info">
+              <div class="cart-mini-name">${escapeHtml(it.name)}</div>
+              <div class="cart-mini-price">${inr(it.lineTotal)}</div>
+            </div>
+            <div class="qty-stepper">
+              <button type="button" data-qty-dec="${escapeHtml(it.id)}">−</button>
+              <span>${it.qty}</span>
+              <button type="button" data-qty-inc="${escapeHtml(it.id)}">+</button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  updateSummary();
+  renderOnlinePaymentBox();
+}
+
+// Event delegation for cart buttons
+document.addEventListener("click", (e) => {
+  const dec = e.target.closest("[data-qty-dec]");
+  if (dec) { updateCartQty(dec.dataset.qtyDec, -1); return; }
+  const inc = e.target.closest("[data-qty-inc]");
+  if (inc) { updateCartQty(inc.dataset.qtyInc, 1); return; }
+  const del = e.target.closest("[data-cart-del]");
+  if (del) { removeFromCart(del.dataset.cartDel); return; }
+
+  const addFlag = e.target.closest("[data-add-flagship]");
+  if (addFlag) {
+    addToCart(liveProducts[0]?.id, false);
+    return;
+  }
+
+  const expressBtn = e.target.closest("[data-express-buy]");
+  if (expressBtn) {
+    ensureCartNotEmpty();
+    renderCartUI();
+    scrollToOrderForm();
+    return;
+  }
+
+  const imgTrigger = e.target.closest("[data-zoom-img]");
+  if (imgTrigger) {
+    const img = imgTrigger.tagName === "IMG" ? imgTrigger : imgTrigger.querySelector("img");
+    if (img) openLightboxImage(img.src, img.alt);
+    return;
+  }
+  const waTrigger = e.target.closest("[data-zoom-wa]");
+  if (waTrigger && !e.target.closest(".lightbox-modal")) {
+    openLightboxNode(waTrigger);
+  }
+});
+
+// ---------- Apply Store Settings ----------
 function applySettings() {
   const annEl = document.getElementById("announcementText");
   if (annEl && liveSettings.announcementText) annEl.textContent = liveSettings.announcementText;
 
   const stockEl = document.getElementById("stockCount");
-  if (stockEl && liveSettings.remainingStock !== undefined) {
-    stockEl.textContent = liveSettings.remainingStock;
-  }
+  if (stockEl && liveSettings.remainingStock !== undefined) stockEl.textContent = liveSettings.remainingStock;
 
   const waFloat = document.getElementById("floatingWaLink");
   if (waFloat) {
@@ -104,8 +361,154 @@ function applySettings() {
   const addrEl = document.getElementById("companyAddress");
   if (addrEl && liveSettings.companyAddress) addrEl.textContent = liveSettings.companyAddress;
 
+  const prepaidSub = document.getElementById("prepaidSubText");
+  if (prepaidSub) prepaidSub.textContent = `🎁 FREE ₹${liveSettings.freeGiftValue} ${liveSettings.freeGiftName}`;
+
   updateSummary();
 }
+
+// ---------- Apply Live Payment & QR Config ----------
+function applyPaymentSettings() {
+  const codCard = document.querySelector('[data-payment-card="COD"]');
+  const preCard = document.querySelector('[data-payment-card="PREPAID"]');
+  const codTitle = document.getElementById("codTitleText");
+  const codSub = document.getElementById("codSubText");
+
+  if (codTitle) codTitle.textContent = livePayment.codTitle || "Cash on Delivery (COD)";
+  if (codSub) codSub.textContent = livePayment.codSub || "पार्सल मिलने पर पैसा दें";
+
+  if (codCard) codCard.hidden = !livePayment.codEnabled;
+  if (preCard) preCard.hidden = !livePayment.prepaidEnabled;
+
+  // Auto-select valid payment method if one is disabled
+  if (selectedPayment === "COD" && !livePayment.codEnabled && livePayment.prepaidEnabled) {
+    selectedPayment = "PREPAID";
+  } else if (selectedPayment === "PREPAID" && !livePayment.prepaidEnabled && livePayment.codEnabled) {
+    selectedPayment = "COD";
+  }
+
+  document.querySelectorAll('[name="paymentMethod"]').forEach((r) => {
+    r.checked = r.value === selectedPayment;
+    r.closest(".option-card")?.classList.toggle("selected", r.checked);
+  });
+
+  renderOnlinePaymentBox();
+  updateSummary();
+}
+
+function renderOnlinePaymentBox() {
+  const box = document.getElementById("onlinePaymentBox");
+  if (!box) return;
+  const showBox = selectedPayment === "PREPAID" && livePayment.prepaidEnabled;
+  box.hidden = !showBox;
+  if (!showBox) return;
+
+  const { totalPrice } = getCartTotals();
+  const amount = totalPrice > 0 ? totalPrice : Number(liveProducts[0]?.price || 2799);
+
+  // QR code
+  const qrWrap = document.getElementById("livePayQrWrap");
+  const qrImg = document.getElementById("livePayQrImg");
+  const qrSrc = sanitizeImageUrl(livePayment.qrUrl);
+  if (qrWrap && qrImg) {
+    if (qrSrc) {
+      qrImg.src = qrSrc;
+      qrWrap.hidden = false;
+    } else {
+      qrWrap.hidden = true;
+    }
+  }
+
+  // UPI ID + Copy + Deep links
+  const upiRow = document.getElementById("liveUpiRow");
+  const upiIdText = document.getElementById("liveUpiIdText");
+  const appsWrap = document.getElementById("liveUpiApps");
+  const upiId = (livePayment.upiId || "").trim();
+
+  if (upiRow && upiIdText) {
+    if (upiId) {
+      upiIdText.textContent = upiId;
+      upiRow.hidden = false;
+    } else {
+      upiRow.hidden = true;
+    }
+  }
+
+  if (appsWrap) {
+    if (upiId) {
+      const pn = encodeURIComponent(livePayment.upiName || "Aaryogya Wellness");
+      const tn = encodeURIComponent("Aaryogya Wellness Order");
+      const upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${pn}&am=${amount}&cu=INR&tn=${tn}`;
+      const buttons = [];
+      if (livePayment.showGpay !== false) buttons.push(`<a class="pay-app-btn gpay" href="${upiLink}">GPay • ₹${amount}</a>`);
+      if (livePayment.showPhonepe !== false) buttons.push(`<a class="pay-app-btn phonepe" href="${upiLink}">PhonePe • ₹${amount}</a>`);
+      if (livePayment.showPaytm !== false) buttons.push(`<a class="pay-app-btn paytm" href="${upiLink}">Paytm • ₹${amount}</a>`);
+      appsWrap.innerHTML = buttons.join("");
+      appsWrap.hidden = buttons.length === 0;
+    } else {
+      appsWrap.hidden = true;
+    }
+  }
+
+  // Bank transfer
+  const bankBox = document.getElementById("liveBankBox");
+  if (bankBox) {
+    if (livePayment.bankEnabled && (livePayment.bankAccount || livePayment.bankIfsc)) {
+      bankBox.innerHTML = `
+        <strong>🏦 Bank Transfer Details:</strong><br>
+        ${livePayment.bankHolder ? `A/C Name: <strong>${escapeHtml(livePayment.bankHolder)}</strong><br>` : ""}
+        ${livePayment.bankName ? `Bank: <strong>${escapeHtml(livePayment.bankName)}</strong><br>` : ""}
+        ${livePayment.bankAccount ? `A/C No.: <strong class="num">${escapeHtml(livePayment.bankAccount)}</strong><br>` : ""}
+        ${livePayment.bankIfsc ? `IFSC: <strong class="num">${escapeHtml(livePayment.bankIfsc)}</strong>` : ""}
+      `;
+      bankBox.hidden = false;
+    } else {
+      bankBox.hidden = true;
+    }
+  }
+
+  // Custom payment link
+  const customWrap = document.getElementById("liveCustomPayWrap");
+  const customUrl = sanitizeLinkUrl(livePayment.customUrl);
+  if (customWrap) {
+    if (livePayment.customEnabled && customUrl) {
+      customWrap.innerHTML = `
+        <a class="pay-custom-btn" href="${escapeHtml(customUrl)}" target="_blank" rel="noopener">
+          ${escapeHtml(livePayment.customLabel || "Pay Online Securely")}
+        </a>
+        ${livePayment.customNote ? `<div class="pay-custom-note">${escapeHtml(livePayment.customNote)}</div>` : ""}
+      `;
+      customWrap.hidden = false;
+    } else {
+      customWrap.hidden = true;
+    }
+  }
+
+  // Instructions
+  const instEl = document.getElementById("livePayInstructions");
+  if (instEl) {
+    if (livePayment.instructions) {
+      instEl.textContent = livePayment.instructions;
+      instEl.hidden = false;
+    } else {
+      instEl.hidden = true;
+    }
+  }
+
+  const utrStar = document.getElementById("utrReqStar");
+  if (utrStar) utrStar.hidden = !livePayment.requireUtr;
+}
+
+document.getElementById("copyUpiBtn")?.addEventListener("click", async () => {
+  const upiId = (livePayment.upiId || "").trim();
+  if (!upiId) return;
+  try {
+    await navigator.clipboard.writeText(upiId);
+    showCartToast("UPI ID कॉपी हो गया!");
+  } catch (_) {
+    showCartToast(upiId);
+  }
+});
 
 // ---------- Lightbox Zoom Modal ----------
 const lightbox = document.getElementById("lightboxModal");
@@ -140,40 +543,14 @@ function closeLightbox() {
   document.body.style.overflow = "";
 }
 
-// Event delegation so dynamically synced reviews/products also zoom smoothly
-document.addEventListener("click", (e) => {
-  const imgTrigger = e.target.closest("[data-zoom-img]");
-  if (imgTrigger) {
-    const img = imgTrigger.tagName === "IMG" ? imgTrigger : imgTrigger.querySelector("img");
-    if (img) openLightboxImage(img.src, img.alt);
-    return;
-  }
-  const waTrigger = e.target.closest("[data-zoom-wa]");
-  if (waTrigger && !e.target.closest(".lightbox-modal")) {
-    openLightboxNode(waTrigger);
-  }
-});
-
-if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
-if (lightbox) {
-  lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-}
+lightboxClose?.addEventListener("click", closeLightbox);
+lightbox?.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeLightbox();
+  if (e.key === "Escape") { closeLightbox(); closeCartDrawer(); }
 });
 
 // ---------- Scroll to Order Form ----------
-function scrollToOrderForm(preselectProductId) {
-  if (preselectProductId) {
-    const found = liveProducts.find((p) => p.id === preselectProductId);
-    if (found) {
-      selectedPack = found;
-      renderPackOptions();
-      updateSummary();
-    }
-  }
+function scrollToOrderForm() {
   const formSection = document.getElementById("orderFormSection");
   if (formSection) {
     formSection.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -183,10 +560,14 @@ function scrollToOrderForm(preselectProductId) {
 }
 
 document.querySelectorAll("[data-scroll-order]").forEach((btn) => {
-  btn.addEventListener("click", () => scrollToOrderForm());
+  btn.addEventListener("click", () => {
+    ensureCartNotEmpty();
+    renderCartUI();
+    scrollToOrderForm();
+  });
 });
 
-// ---------- Live Countdown Timer ----------
+// ---------- Countdown Timer ----------
 const timerEl = document.getElementById("countdownTimer");
 if (timerEl) {
   const TIMER_KEY = "aaryogyawell_offer_end";
@@ -196,7 +577,6 @@ if (timerEl) {
     endTime = Date.now() + durationMs;
     sessionStorage.setItem(TIMER_KEY, String(endTime));
   }
-
   function updateTimer() {
     let remaining = Math.max(0, Math.floor((endTime - Date.now()) / 1000));
     if (remaining === 0) {
@@ -204,16 +584,16 @@ if (timerEl) {
       sessionStorage.setItem(TIMER_KEY, String(endTime));
       remaining = Math.floor(durationMs / 1000);
     }
-    const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
-    const secs = String(remaining % 60).padStart(2, "0");
-    timerEl.textContent = mins + ":" + secs;
+    timerEl.textContent =
+      String(Math.floor(remaining / 60)).padStart(2, "0") +
+      ":" +
+      String(remaining % 60).padStart(2, "0");
   }
-
   updateTimer();
   setInterval(updateTimer, 1000);
 }
 
-// ---------- Sticky Bottom Bar & Floating WA Visibility ----------
+// ---------- Sticky Bottom Bar & Floating WA ----------
 const stickyBar = document.getElementById("stickyBar");
 const heroTrigger = document.getElementById("heroCtaTrigger");
 const orderSection = document.getElementById("orderFormSection");
@@ -242,43 +622,32 @@ const catalogGrid = document.getElementById("catalogGrid");
 
 function renderPackOptions() {
   if (!packOptionsWrap) return;
-  if (!liveProducts.some((p) => p.id === selectedPack?.id)) {
-    selectedPack = liveProducts[0];
-  }
   packOptionsWrap.innerHTML = "";
   liveProducts.forEach((pack) => {
-    const checked = pack.id === selectedPack.id;
     const label = document.createElement("label");
-    label.className = "option-card" + (checked ? " selected" : "");
+    label.className = "option-card";
     label.innerHTML = `
       <span class="option-card-left">
-        <input type="radio" name="packId" value="${escapeHtml(pack.id)}" ${checked ? "checked" : ""}>
-        <span>
-          <span class="option-title">${escapeHtml(pack.label || pack.name)}</span><br>
-          <span class="option-sub">${escapeHtml(pack.badge || "Free Delivery + COD")}</span>
-        </span>
+        <span class="option-title" style="display:block;">${escapeHtml(pack.label || pack.name)}<br><span class="option-sub">${escapeHtml(pack.badge || "Free Delivery + COD")}</span></span>
       </span>
-      <span class="option-price">
-        <s>${inr(pack.mrp)}</s>
-        ${inr(pack.price)}
+      <span style="display:flex;align-items:center;gap:8px;">
+        <span class="option-price"><s>${inr(pack.mrp)}</s>${inr(pack.price)}</span>
+        <button type="button" class="catalog-cart-btn" data-quick-add="${escapeHtml(pack.id)}">+ Add</button>
       </span>
     `;
     packOptionsWrap.appendChild(label);
   });
 
-  packOptionsWrap.querySelectorAll('input[name="packId"]').forEach((radio) => {
-    radio.addEventListener("change", () => {
-      selectedPack = liveProducts.find((p) => p.id === radio.value) || liveProducts[0];
-      packOptionsWrap.querySelectorAll(".option-card").forEach((c) => c.classList.remove("selected"));
-      radio.closest(".option-card").classList.add("selected");
-      updateSummary();
+  packOptionsWrap.querySelectorAll("[data-quick-add]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      addToCart(btn.dataset.quickAdd, false);
     });
   });
 }
 
 function renderExtraCatalog() {
   if (!catalogSection || !catalogGrid) return;
-  // Show catalog section whenever extra products exist beyond the default flagship oil packs
   const extraProducts = liveProducts.filter(
     (p) => !["joint-pain-oil-1", "joint-pain-oil-2"].includes(p.id)
   );
@@ -304,7 +673,10 @@ function renderExtraCatalog() {
                 ${p.mrp && Number(p.mrp) > Number(p.price) ? `<s>${inr(p.mrp)}</s>` : ""}
                 ${inr(p.price)}
               </span>
-              <button type="button" class="catalog-buy-btn" data-select-product="${escapeHtml(p.id)}">BUY NOW</button>
+              <div class="catalog-actions">
+                <button type="button" class="catalog-cart-btn" data-cat-add="${escapeHtml(p.id)}">+ Cart</button>
+                <button type="button" class="catalog-buy-btn" data-cat-buy="${escapeHtml(p.id)}">BUY NOW</button>
+              </div>
             </div>
           </div>
         </article>
@@ -312,16 +684,20 @@ function renderExtraCatalog() {
     })
     .join("");
 
-  catalogGrid.querySelectorAll("[data-select-product]").forEach((btn) => {
+  catalogGrid.querySelectorAll("[data-cat-add]").forEach((btn) => {
+    btn.addEventListener("click", () => addToCart(btn.dataset.catAdd, false));
+  });
+  catalogGrid.querySelectorAll("[data-cat-buy]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      scrollToOrderForm(btn.getAttribute("data-select-product"));
+      addToCart(btn.dataset.catBuy, false);
+      scrollToOrderForm();
     });
   });
 
   catalogSection.hidden = false;
 }
 
-// ---------- Dynamic Reviews Rendering ----------
+// ---------- Dynamic Reviews ----------
 function renderReviews(reviews) {
   const listEl = document.getElementById("reviewsList");
   if (!listEl || !reviews.length) return;
@@ -347,14 +723,21 @@ function renderReviews(reviews) {
 
 // ---------- Order Summary ----------
 function updateSummary() {
-  if (!selectedPack) return;
+  const { items, totalMrp, totalPrice } = getCartTotals();
+  const fallback = liveProducts[0];
+  const displayPack = items.length
+    ? items.map((i) => `${i.name} ×${i.qty}`).join(", ")
+    : fallback?.shortLabel || fallback?.name || "Aaryogyawell Joint Pain Oil";
+  const displayMrp = items.length ? totalMrp : Number(fallback?.mrp || 2999);
+  const displayPrice = items.length ? totalPrice : Number(fallback?.price || 2799);
+
   const sumPack = document.getElementById("sumPackLabel");
   const sumMrp = document.getElementById("sumMrp");
   const sumGift = document.getElementById("sumGift");
   const sumTotal = document.getElementById("sumTotal");
 
-  if (sumPack) sumPack.textContent = selectedPack.shortLabel || selectedPack.name;
-  if (sumMrp) sumMrp.textContent = inr(selectedPack.mrp || selectedPack.price);
+  if (sumPack) sumPack.textContent = displayPack;
+  if (sumMrp) sumMrp.textContent = inr(displayMrp);
   if (sumGift) {
     if (selectedPayment === "PREPAID") {
       sumGift.textContent = `FREE ${liveSettings.freeGiftName} (₹${liveSettings.freeGiftValue})`;
@@ -364,63 +747,65 @@ function updateSummary() {
       sumGift.classList.remove("gift-unlocked");
     }
   }
-  if (sumTotal) sumTotal.textContent = inr(selectedPack.price);
+  if (sumTotal) sumTotal.textContent = inr(displayPrice);
 }
 
 document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
   radio.addEventListener("change", () => {
     selectedPayment = radio.value;
     document.querySelectorAll("[data-payment-card]").forEach((c) => c.classList.remove("selected"));
-    radio.closest(".option-card").classList.add("selected");
+    radio.closest(".option-card")?.classList.add("selected");
+    renderOnlinePaymentBox();
     updateSummary();
   });
 });
 
-// Initialize defaults immediately for instant render
+// Initialize defaults immediately
 applySettings();
+applyPaymentSettings();
 renderPackOptions();
 renderExtraCatalog();
-updateSummary();
+renderCartUI();
 
 // ---------- Real-Time Firebase Firestore Listeners ----------
 try {
-  // 1. Live Store Settings
-  onSnapshot(
-    doc(db, "settings", "store"),
-    (snap) => {
-      if (snap.exists()) {
-        liveSettings = { ...liveSettings, ...snap.data() };
-        applySettings();
-      }
-    },
-    (err) => console.warn("Store settings sync skipped:", err.code)
-  );
+  onSnapshot(doc(db, "settings", "store"), (snap) => {
+    if (snap.exists()) {
+      liveSettings = { ...liveSettings, ...snap.data() };
+      applySettings();
+    }
+  }, () => {});
 
-  // 2. Live Active Products
+  onSnapshot(doc(db, "settings", "payment"), (snap) => {
+    if (snap.exists()) {
+      livePayment = { ...livePayment, ...snap.data() };
+      applyPaymentSettings();
+    }
+  }, () => {});
+
   onSnapshot(
     query(collection(db, "products"), where("active", "==", true)),
     (snap) => {
       if (!snap.empty) {
-        const rows = snap.docs
+        liveProducts = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
-        liveProducts = rows.map((p) => ({
-          ...p,
-          shortLabel: p.shortLabel || `${p.name}${p.volume ? ` (${p.volume})` : ""}`,
-          label: p.label || `${p.name}${p.volume ? ` — ${p.volume}` : ""}`,
-          quantity: Number(p.quantity) || 1,
-          mrp: Number(p.mrp) || Number(p.price) || 0,
-          price: Number(p.price) || 0
-        }));
+          .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99))
+          .map((p) => ({
+            ...p,
+            shortLabel: p.shortLabel || `${p.name}${p.volume ? ` (${p.volume})` : ""}`,
+            label: p.label || `${p.name}${p.volume ? ` — ${p.volume}` : ""}`,
+            quantity: Number(p.quantity) || 1,
+            mrp: Number(p.mrp) || Number(p.price) || 0,
+            price: Number(p.price) || 0
+          }));
         renderPackOptions();
         renderExtraCatalog();
-        updateSummary();
+        renderCartUI();
       }
     },
-    (err) => console.warn("Products sync skipped:", err.code)
+    () => {}
   );
 
-  // 3. Live Visible Reviews
   onSnapshot(
     query(collection(db, "reviews"), where("visible", "==", true)),
     (snap) => {
@@ -431,10 +816,9 @@ try {
         renderReviews(rows);
       }
     },
-    (err) => console.warn("Reviews sync skipped:", err.code)
+    () => {}
   );
 
-  // 4. Live Page Content (text blocks + FAQs) & Individual Image Slots
   const IMAGE_SLOTS = [
     "heroBanner", "productBottle", "slipper", "doctorAvatar",
     "customer1", "customer2", "customer3", "customer4",
@@ -442,58 +826,44 @@ try {
     "step1", "step2", "step3"
   ];
 
-  onSnapshot(
-    doc(db, "settings", "content"),
-    (snap) => {
-      if (!snap.exists()) return;
-      const data = snap.data();
-      Object.keys(data).forEach((key) => {
-        if (key === "faqs" || key === "updatedAt") return;
-        const val = data[key];
-        if (typeof val === "string" && val.trim() !== "") {
-          document.querySelectorAll(`[data-cms="${key}"]`).forEach((el) => {
-            el.textContent = val;
-          });
-        }
-      });
-      if (Array.isArray(data.faqs) && data.faqs.length) {
-        const faqList = document.getElementById("faqList");
-        if (faqList) {
-          faqList.innerHTML = data.faqs
-            .filter((f) => f && f.q && f.a)
-            .map(
-              (f, idx) => `
-              <details class="faq-item"${idx === 0 ? " open" : ""}>
-                <summary>${escapeHtml(f.q)}</summary>
-                <div class="faq-answer">${escapeHtml(f.a)}</div>
-              </details>`
-            )
-            .join("");
-        }
+  onSnapshot(doc(db, "settings", "content"), (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    Object.keys(data).forEach((key) => {
+      if (key === "faqs" || key === "updatedAt") return;
+      const val = data[key];
+      if (typeof val === "string" && val.trim() !== "") {
+        document.querySelectorAll(`[data-cms="${key}"]`).forEach((el) => { el.textContent = val; });
       }
-    },
-    (err) => console.warn("Content sync skipped:", err.code)
-  );
+    });
+    if (Array.isArray(data.faqs) && data.faqs.length) {
+      const faqList = document.getElementById("faqList");
+      if (faqList) {
+        faqList.innerHTML = data.faqs
+          .filter((f) => f && f.q && f.a)
+          .map(
+            (f, idx) => `
+            <details class="faq-item"${idx === 0 ? " open" : ""}>
+              <summary>${escapeHtml(f.q)}</summary>
+              <div class="faq-answer">${escapeHtml(f.a)}</div>
+            </details>`
+          )
+          .join("");
+      }
+    }
+  }, () => {});
 
   IMAGE_SLOTS.forEach((slot) => {
-    onSnapshot(
-      doc(db, "settings", "img_" + slot),
-      (snap) => {
-        if (!snap.exists()) return;
-        const src = sanitizeImageUrl(snap.data().url);
-        if (!src) return;
-        document.querySelectorAll(`[data-img-slot="${slot}"]`).forEach((img) => {
-          img.src = src;
-        });
-      },
-      () => {}
-    );
+    onSnapshot(doc(db, "settings", "img_" + slot), (snap) => {
+      if (!snap.exists()) return;
+      const src = sanitizeImageUrl(snap.data().url);
+      if (!src) return;
+      document.querySelectorAll(`[data-img-slot="${slot}"]`).forEach((img) => { img.src = src; });
+    }, () => {});
   });
-} catch (e) {
-  console.warn("Firebase live listeners unavailable:", e);
-}
+} catch (_) {}
 
-// ---------- Order Form Validation & Real-Time Firestore Submission ----------
+// ---------- Order Form Validation & Submission ----------
 const form = document.getElementById("orderForm");
 const successBox = document.getElementById("orderSuccess");
 const submitBtn = document.getElementById("submitOrderBtn");
@@ -505,148 +875,135 @@ function setError(id, msg) {
 }
 
 function generateOrderId() {
-  const rand = Math.floor(100000 + Math.random() * 900000);
-  return "AW-" + rand;
+  return "AW-" + Math.floor(100000 + Math.random() * 900000);
 }
 
-if (form) {
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (statusEl) statusEl.textContent = "";
+form?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (statusEl) statusEl.textContent = "";
 
-    const fullName = document.getElementById("fullName").value.trim();
-    const phone = document.getElementById("phone").value.replace(/\D/g, "");
-    const address = document.getElementById("address").value.trim();
-    const city = document.getElementById("city").value.trim();
-    const state = document.getElementById("state").value;
-    const pincode = document.getElementById("pincode").value.replace(/\D/g, "");
+  ensureCartNotEmpty();
+  const { items, totalQty, totalMrp, totalPrice } = getCartTotals();
 
-    let valid = true;
-    ["fullName", "phone", "address", "city", "state", "pincode"].forEach((k) => setError(k, ""));
+  const fullName = document.getElementById("fullName").value.trim();
+  const phone = document.getElementById("phone").value.replace(/\D/g, "");
+  const address = document.getElementById("address").value.trim();
+  const city = document.getElementById("city").value.trim();
+  const state = document.getElementById("state").value;
+  const pincode = document.getElementById("pincode").value.replace(/\D/g, "");
+  const utrNumber = (document.getElementById("utrNumber")?.value || "").trim();
 
-    if (fullName.length < 2) {
-      setError("fullName", "कृपया अपना पूरा नाम लिखें।");
-      valid = false;
-    }
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      setError("phone", "कृपया सही 10 अंकों का मोबाइल नंबर डालें।");
-      valid = false;
-    }
-    if (address.length < 8) {
-      setError("address", "कृपया पूरा पता (मकान नं., गली, लैंडमार्क) लिखें।");
-      valid = false;
-    }
-    if (city.length < 2) {
-      setError("city", "कृपया अपना शहर या जिला लिखें।");
-      valid = false;
-    }
-    if (!state) {
-      setError("state", "कृपया अपना राज्य चुनें।");
-      valid = false;
-    }
-    if (!/^\d{6}$/.test(pincode)) {
-      setError("pincode", "कृपया सही 6 अंकों का पिन कोड डालें।");
-      valid = false;
-    }
+  let valid = true;
+  ["fullName", "phone", "address", "city", "state", "pincode", "utrNumber"].forEach((k) => setError(k, ""));
 
-    if (!valid) {
-      if (statusEl) statusEl.textContent = "कृपया लाल रंग में दिखाए गए फ़ील्ड सही करें।";
-      return;
-    }
+  if (fullName.length < 2) { setError("fullName", "कृपया अपना पूरा नाम लिखें।"); valid = false; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { setError("phone", "कृपया सही 10 अंकों का मोबाइल नंबर डालें।"); valid = false; }
+  if (address.length < 8) { setError("address", "कृपया पूरा पता (मकान नं., गली, लैंडमार्क) लिखें।"); valid = false; }
+  if (city.length < 2) { setError("city", "कृपया अपना शहर या जिला लिखें।"); valid = false; }
+  if (!state) { setError("state", "कृपया अपना राज्य चुनें।"); valid = false; }
+  if (!/^\d{6}$/.test(pincode)) { setError("pincode", "कृपया सही 6 अंकों का पिन कोड डालें।"); valid = false; }
+  if (selectedPayment === "PREPAID" && livePayment.requireUtr && utrNumber.length < 6) {
+    setError("utrNumber", "कृपया पेमेंट का UTR / Transaction ID डालें।");
+    valid = false;
+  }
 
-    const orderId = generateOrderId();
-    const isPrepaid = selectedPayment === "PREPAID";
-    const orderDoc = {
-      orderId,
-      fullName,
-      phone,
-      address,
-      city,
-      state,
-      pincode,
-      productId: selectedPack.id,
-      packLabel: selectedPack.shortLabel || selectedPack.name,
-      quantity: Number(selectedPack.quantity) || 1,
-      mrp: Number(selectedPack.mrp) || Number(selectedPack.price),
-      amount: Number(selectedPack.price),
-      paymentMethod: isPrepaid ? "Online Full Payment (Prepaid)" : "Cash on Delivery (COD)",
-      paymentType: isPrepaid ? "PREPAID" : "COD",
-      freeGift: isPrepaid ? `${liveSettings.freeGiftName} (FREE)` : "No",
-      status: "New",
-      trackingId: "",
-      courier: "",
-      notes: "",
-      utmSource: utmData.utmSource,
-      utmCampaign: utmData.utmCampaign,
-      utmMedium: utmData.utmMedium,
-      utmTerm: utmData.utmTerm,
-      pageUrl: utmData.pageUrl,
-      createdAtClient: new Date().toISOString(),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    };
+  if (!valid) {
+    if (statusEl) statusEl.textContent = "कृपया लाल रंग में दिखाए गए फ़ील्ड सही करें।";
+    return;
+  }
 
-    submitBtn.disabled = true;
-    submitBtn.querySelector(".cta-btn-main").textContent = "ऑर्डर सेव हो रहा है...";
+  const orderId = generateOrderId();
+  const isPrepaid = selectedPayment === "PREPAID";
+  const packSummary = items.map((i) => `${i.name} ×${i.qty}`).join(", ");
 
-    try {
-      await setDoc(doc(db, "orders", orderId), orderDoc);
+  const orderDoc = {
+    orderId,
+    fullName,
+    phone,
+    address,
+    city,
+    state,
+    pincode,
+    productId: items[0]?.id || liveProducts[0]?.id || "joint-pain-oil-1",
+    packLabel: packSummary.slice(0, 180),
+    items: items.map(({ id, name, price, qty, lineTotal }) => ({ id, name, price, qty, lineTotal })),
+    quantity: Math.min(20, totalQty),
+    mrp: totalMrp,
+    amount: totalPrice,
+    paymentMethod: isPrepaid ? "Online Full Payment (Prepaid)" : "Cash on Delivery (COD)",
+    paymentType: isPrepaid ? "PREPAID" : "COD",
+    utrNumber: isPrepaid ? utrNumber : "",
+    freeGift: isPrepaid ? `${liveSettings.freeGiftName} (FREE)` : "No",
+    status: "New",
+    trackingId: "",
+    courier: "",
+    notes: "",
+    utmSource: utmData.utmSource,
+    utmCampaign: utmData.utmCampaign,
+    utmMedium: utmData.utmMedium,
+    utmTerm: utmData.utmTerm,
+    pageUrl: utmData.pageUrl,
+    createdAtClient: new Date().toISOString(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
 
-      document.getElementById("recOrderId").textContent = orderId;
-      document.getElementById("recName").textContent = fullName;
-      document.getElementById("recPhone").textContent = phone;
-      document.getElementById("recAddress").textContent = `${address}, ${city}, ${state} - ${pincode}`;
-      document.getElementById("recPack").textContent = orderDoc.packLabel;
-      document.getElementById("recPayment").textContent = orderDoc.paymentMethod;
-      document.getElementById("recGift").textContent = orderDoc.freeGift;
-      document.getElementById("recTotal").textContent = inr(orderDoc.amount);
+  submitBtn.disabled = true;
+  submitBtn.querySelector(".cta-btn-main").textContent = "ऑर्डर सेव हो रहा है...";
 
-      const waMsg = [
-        `नमस्ते Aaryogyawell टीम!`,
-        `मेरा नया ऑर्डर कन्फर्म करें:`,
-        `ऑर्डर ID: ${orderId}`,
-        `नाम: ${fullName}`,
-        `मोबाइल: ${phone}`,
-        `पता: ${address}, ${city}, ${state} - ${pincode}`,
-        `पैक: ${orderDoc.packLabel}`,
-        `पेमेंट: ${orderDoc.paymentMethod}`,
-        `फ्री गिफ्ट: ${orderDoc.freeGift}`,
-        `कुल राशि: ${inr(orderDoc.amount)}`
-      ].join("\n");
+  try {
+    await setDoc(doc(db, "orders", orderId), orderDoc);
 
-      document.getElementById("waOrderConfirmBtn").href =
-        "https://wa.me/" +
-        String(liveSettings.whatsappNumber || "").replace(/\D/g, "") +
-        "?text=" +
-        encodeURIComponent(waMsg);
+    document.getElementById("recOrderId").textContent = orderId;
+    document.getElementById("recName").textContent = fullName;
+    document.getElementById("recPhone").textContent = phone;
+    document.getElementById("recAddress").textContent = `${address}, ${city}, ${state} - ${pincode}`;
+    document.getElementById("recPack").textContent = packSummary;
+    document.getElementById("recPayment").textContent = orderDoc.paymentMethod + (utrNumber ? ` (UTR: ${utrNumber})` : "");
+    document.getElementById("recGift").textContent = orderDoc.freeGift;
+    document.getElementById("recTotal").textContent = inr(orderDoc.amount);
 
-      form.style.display = "none";
-      successBox.classList.add("is-visible");
-      orderSection.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (err) {
-      console.error("Order submit error:", err);
-      if (statusEl) {
-        statusEl.textContent = "ऑर्डर सेव नहीं हो पाया। कृपया इंटरनेट चेक करें और दोबारा प्रयास करें।";
-      }
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.querySelector(".cta-btn-main").textContent = "अभी ऑर्डर पक्का करें (ORDER NOW)";
-    }
-  });
-}
+    const waMsg = [
+      `नमस्ते Aaryogyawell टीम!`,
+      `मेरा नया ऑर्डर कन्फर्म करें:`,
+      `ऑर्डर ID: ${orderId}`,
+      `नाम: ${fullName}`,
+      `मोबाइल: ${phone}`,
+      `पता: ${address}, ${city}, ${state} - ${pincode}`,
+      `आइटम्स: ${packSummary}`,
+      `पेमेंट: ${orderDoc.paymentMethod}${utrNumber ? `\nUTR: ${utrNumber}` : ""}`,
+      `फ्री गिफ्ट: ${orderDoc.freeGift}`,
+      `कुल राशि: ${inr(orderDoc.amount)}`
+    ].join("\n");
 
-const placeAnotherBtn = document.getElementById("placeAnotherOrder");
-if (placeAnotherBtn) {
-  placeAnotherBtn.addEventListener("click", () => {
-    form.reset();
-    selectedPack = liveProducts[0];
-    selectedPayment = "COD";
-    renderPackOptions();
-    document.querySelectorAll("[data-payment-card]").forEach((c, idx) => {
-      c.classList.toggle("selected", idx === 0);
-    });
-    updateSummary();
-    successBox.classList.remove("is-visible");
-    form.style.display = "grid";
-  });
-}
+    document.getElementById("waOrderConfirmBtn").href =
+      "https://wa.me/" +
+      String(liveSettings.whatsappNumber || "").replace(/\D/g, "") +
+      "?text=" +
+      encodeURIComponent(waMsg);
+
+    // Clear cart after successful order
+    cart = [];
+    saveCart();
+    renderCartUI();
+
+    form.style.display = "none";
+    successBox.classList.add("is-visible");
+    orderSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    console.error("Order submit error:", err);
+    if (statusEl) statusEl.textContent = "ऑर्डर सेव नहीं हो पाया। कृपया इंटरनेट चेक करें और दोबारा प्रयास करें।";
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.querySelector(".cta-btn-main").textContent = "अभी ऑर्डर पक्का करें (ORDER NOW)";
+  }
+});
+
+document.getElementById("placeAnotherOrder")?.addEventListener("click", () => {
+  form.reset();
+  selectedPayment = livePayment.codEnabled ? "COD" : "PREPAID";
+  applyPaymentSettings();
+  renderCartUI();
+  successBox.classList.remove("is-visible");
+  form.style.display = "grid";
+});

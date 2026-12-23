@@ -609,6 +609,7 @@ body {
 
 .upload-row { display: flex; gap: 12px; align-items: center; }
 .img-preview { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: #f8fafc; }
+.qr-admin-preview { width: 112px; height: 112px; object-fit: contain; background: #ffffff; padding: 4px; }
 .upload-controls { flex: 1; display: grid; gap: 7px; }
 .inline-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .file-btn { width: fit-content; }

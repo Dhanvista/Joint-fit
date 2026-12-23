@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=2" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
 </head>
 <body>
   <main class="page-shell">
@@ -114,12 +114,17 @@
         <span>Winter Stock Alert: आज केवल <span id="stockCount" class="num">11</span> units बची हैं!</span>
       </div>
 
-      <!-- Hero CTA -->
+      <!-- Hero CTA (Minimal-Click Cart + Express Order) -->
       <div id="heroCtaTrigger">
-        <button type="button" class="cta-btn" data-scroll-order>
-          <span class="cta-btn-main" data-cms="heroCtaText">अभी ऑर्डर करें • BUY NOW</span>
-          <span class="cta-btn-sub" data-cms="heroCtaSub">Free Delivery • Cash on Delivery उपलब्ध</span>
-        </button>
+        <div class="hero-cta-row">
+          <button type="button" class="cta-btn-cart" data-add-flagship>
+            🛒 + कार्ट में डालें
+          </button>
+          <button type="button" class="cta-btn cta-express" data-express-buy>
+            <span class="cta-btn-main" data-cms="heroCtaText">अभी ऑर्डर करें • BUY NOW</span>
+            <span class="cta-btn-sub" data-cms="heroCtaSub">Free Delivery • COD उपलब्ध</span>
+          </button>
+        </div>
         <div class="upi-row">
           <span class="upi-chip">GPay</span>
           <span class="upi-chip">PhonePe</span>
@@ -544,34 +549,60 @@
           </div>
 
           <div class="field-group">
-            <label>पैक चुनें (Select Pack)</label>
+            <label>आपके कार्ट में आइटम (Cart Summary) / पैक चुनें</label>
+            <div class="cart-mini-list" id="formCartList"></div>
             <div class="option-cards" id="packOptions"></div>
           </div>
 
           <div class="field-group">
             <label>पेमेंट का तरीका चुनें</label>
-            <div class="option-cards">
-              <label class="option-card selected" data-payment-card>
+            <div class="option-cards" id="paymentOptionsWrap">
+              <label class="option-card selected" data-payment-card="COD">
                 <span class="option-card-left">
                   <input type="radio" name="paymentMethod" value="COD" checked />
                   <span>
-                    <span class="option-title">Cash on Delivery (COD)</span><br />
-                    <span class="option-sub">पार्सल मिलने पर पैसा दें</span>
+                    <span class="option-title" id="codTitleText">Cash on Delivery (COD)</span><br />
+                    <span class="option-sub" id="codSubText">पार्सल मिलने पर पैसा दें</span>
                   </span>
                 </span>
                 <span class="option-price">FREE<br />डिलीवरी</span>
               </label>
 
-              <label class="option-card" data-payment-card>
+              <label class="option-card" data-payment-card="PREPAID">
                 <span class="option-card-left">
                   <input type="radio" name="paymentMethod" value="PREPAID" />
                   <span>
                     <span class="option-title">Online Full Payment</span><br />
-                    <span class="option-sub">🎁 FREE ₹999 Acupressure Slipper</span>
+                    <span class="option-sub" id="prepaidSubText">🎁 FREE ₹999 Acupressure Slipper</span>
                   </span>
                 </span>
                 <span class="option-price">BEST<br />OFFER</span>
               </label>
+            </div>
+
+            <!-- Live Online Payment Box (QR / UPI / GPay / PhonePe / Paytm / Bank / Custom Link) -->
+            <div class="online-pay-box" id="onlinePaymentBox" hidden>
+              <div class="online-pay-head">⚡ तुरंत Online पेमेंट करें और FREE गिफ्ट पाएं</div>
+              <div id="livePayQrWrap" class="pay-qr-wrap" hidden>
+                <img id="livePayQrImg" src="" alt="Payment QR Code" data-zoom-img />
+                <div class="pay-qr-hint">QR कोड स्कैन करें (टैप करके ज़ूम करें)</div>
+              </div>
+              <div id="liveUpiRow" class="pay-upi-row" hidden>
+                <div>
+                  <span class="pay-label">UPI ID:</span>
+                  <strong id="liveUpiIdText" class="num"></strong>
+                </div>
+                <button type="button" id="copyUpiBtn" class="copy-upi-btn">Copy UPI</button>
+              </div>
+              <div id="liveUpiApps" class="pay-apps-row" hidden></div>
+              <div id="liveBankBox" class="pay-bank-box" hidden></div>
+              <div id="liveCustomPayWrap" class="pay-custom-wrap" hidden></div>
+              <p id="livePayInstructions" class="pay-instructions" hidden></p>
+              <div class="field-group" style="margin-top:8px;">
+                <label for="utrNumber">UTR / Transaction ID <span id="utrReqStar" class="req" hidden>*</span></label>
+                <input type="text" id="utrNumber" class="field-input num" placeholder="पेमेंट के बाद 12 अंकों का UTR / Ref No. डालें" />
+                <span class="field-error" id="err-utrNumber"></span>
+              </div>
             </div>
           </div>
 
@@ -648,8 +679,37 @@
       <span class="sticky-now" data-cms="heroPrice">₹2,799</span>
       <span class="sticky-badge" data-cms="heroPriceTag">Free Delivery + COD</span>
     </div>
-    <button type="button" class="sticky-btn" data-scroll-order>BUY NOW • अभी ऑर्डर करें</button>
+    <div class="sticky-btn-row">
+      <button type="button" class="sticky-cart-btn" id="openCartBtn" aria-label="Open Cart">
+        🛒 <span id="stickyCartCount" class="cart-badge">0</span>
+      </button>
+      <button type="button" class="sticky-btn" data-express-buy>BUY NOW • अभी ऑर्डर करें</button>
+    </div>
   </div>
+
+  <!-- Slide-Up Shopping Cart Drawer -->
+  <div class="cart-drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="शॉपिंग कार्ट" hidden>
+    <div class="cart-drawer-head">
+      <h3>🛒 आपका कार्ट (<span id="drawerCartCount">0</span>)</h3>
+      <button type="button" class="cart-close" id="closeCartBtn" aria-label="बंद करें">×</button>
+    </div>
+    <div class="cart-drawer-body" id="cartDrawerItems"></div>
+    <div class="cart-drawer-foot">
+      <div class="cart-total-row">
+        <span>कुल राशि (Free Delivery):</span>
+        <strong id="drawerCartTotal" class="num">₹0</strong>
+      </div>
+      <div class="cart-gift-note">🎁 Online Full Payment पर FREE ₹999 Acupressure Slipper!</div>
+      <button type="button" class="cta-btn" id="drawerCheckoutBtn">
+        <span class="cta-btn-main">अभी ऑर्डर पक्का करें →</span>
+        <span class="cta-btn-sub">1-Click Checkout • COD & UPI उपलब्ध</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Quick Cart Toast -->
+  <div class="cart-toast" id="cartToast" role="status"></div>
 
   <!-- Floating WhatsApp Button -->
   <a id="floatingWaLink" class="floating-wa" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
@@ -664,7 +724,7 @@
     <div class="lightbox-content" id="lightboxContent"></div>
   </div>
 
-  <script src="js/config.js?v=2"></script>
-  <script type="module" src="js/app.js?v=2"></script>
+  <script src="js/config.js?v=3"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

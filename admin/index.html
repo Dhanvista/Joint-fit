@@ -12,7 +12,7 @@
 
   <!-- SheetJS for real Microsoft Excel (.xlsx) export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="css/admin.css?v=2" />
+  <link rel="stylesheet" href="css/admin.css?v=3" />
 </head>
 <body>
 
@@ -77,6 +77,10 @@
         <button type="button" class="nav-item" data-tab="content">
           <span class="nav-ico">🎨</span>
           <span>Page Content & Images</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="payments">
+          <span class="nav-ico">💳</span>
+          <span>Payments & QR</span>
         </button>
         <button type="button" class="nav-item" data-tab="settings">
           <span class="nav-ico">⚙️</span>
@@ -411,6 +415,122 @@
         </div>
       </section>
 
+      <!-- ===== TAB: PAYMENT METHODS & QR ===== -->
+      <section class="tab-panel" id="tab-payments">
+        <div class="section-bar">
+          <div>
+            <h3>Payment Methods & UPI / QR Manager</h3>
+            <p class="muted">Upload your PhonePe / Google Pay / Paytm QR code, add UPI ID, bank transfer or any custom payment link — updates live on checkout.</p>
+          </div>
+        </div>
+
+        <form id="paymentsForm" class="settings-stack">
+          <!-- COD -->
+          <div class="card settings-card">
+            <h3>📦 Cash on Delivery (COD)</h3>
+            <label class="check-row" style="margin-top:10px;">
+              <input type="checkbox" id="payCodEnabled" checked />
+              <span>Enable Cash on Delivery (COD) on checkout</span>
+            </label>
+            <div class="form-grid-2" style="margin-top:12px;">
+              <div class="fg">
+                <label for="payCodTitle">COD Title</label>
+                <input type="text" id="payCodTitle" placeholder="Cash on Delivery (COD)" />
+              </div>
+              <div class="fg">
+                <label for="payCodSub">COD Subtext</label>
+                <input type="text" id="payCodSub" placeholder="पार्सल मिलने पर पैसा दें" />
+              </div>
+            </div>
+          </div>
+
+          <!-- UPI / QR Code -->
+          <div class="card settings-card">
+            <h3>📱 UPI / PhonePe / Google Pay / Paytm / QR Code</h3>
+            <label class="check-row" style="margin-top:10px;">
+              <input type="checkbox" id="payPrepaidEnabled" checked />
+              <span>Enable Online Full Payment (unlocks Free Gift!)</span>
+            </label>
+
+            <div class="form-grid-2" style="margin-top:12px;">
+              <div class="fg">
+                <label for="payUpiId">UPI ID (PhonePe / GPay / Paytm)</label>
+                <input type="text" id="payUpiId" placeholder="e.g. aarogyawell@ybl" />
+              </div>
+              <div class="fg">
+                <label for="payUpiName">Business / Payee Name</label>
+                <input type="text" id="payUpiName" placeholder="e.g. Aaryogya Wellness" />
+              </div>
+            </div>
+
+            <div class="fg" style="margin-top:12px;">
+              <label>Upload Payment QR Code (PhonePe / GPay / Paytm / Bank QR)</label>
+              <div class="upload-row">
+                <img id="payQrPreview" class="img-preview qr-admin-preview" src="" alt="QR Preview" hidden />
+                <div class="upload-controls">
+                  <input type="text" id="payQrUrl" placeholder="Paste QR image URL (https://...) or click Upload QR" />
+                  <div class="inline-btns">
+                    <label class="btn btn-primary btn-sm file-btn">
+                      Upload QR Image
+                      <input type="file" id="payQrFile" accept="image/*" hidden />
+                    </label>
+                    <button type="button" id="payQrClear" class="btn btn-outline btn-sm">Clear QR</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="check-pair" style="margin-top:12px;">
+              <label class="check-row"><input type="checkbox" id="payShowGpay" checked /><span>Show GPay button</span></label>
+              <label class="check-row"><input type="checkbox" id="payShowPhonepe" checked /><span>Show PhonePe button</span></label>
+              <label class="check-row"><input type="checkbox" id="payShowPaytm" checked /><span>Show Paytm button</span></label>
+              <label class="check-row"><input type="checkbox" id="payRequireUtr" /><span>Require UTR / Transaction ID</span></label>
+            </div>
+
+            <div class="fg" style="margin-top:12px;">
+              <label for="payInstructions">Payment Instructions (Shown to Customer)</label>
+              <textarea id="payInstructions" rows="2" placeholder="ऊपर दिए QR या UPI पर पेमेंट करके नीचे अपना 12 अंकों का UTR / Transaction ID डालें।"></textarea>
+            </div>
+          </div>
+
+          <!-- Bank Transfer -->
+          <div class="card settings-card">
+            <h3>🏦 Bank Transfer (IMPS / NEFT / RTGS)</h3>
+            <label class="check-row" style="margin-top:10px;">
+              <input type="checkbox" id="payBankEnabled" />
+              <span>Show Bank Transfer details during Online Payment</span>
+            </label>
+            <div class="form-grid-2" style="margin-top:12px;">
+              <div class="fg"><label for="payBankHolder">Account Holder Name</label><input type="text" id="payBankHolder" placeholder="Aaryogya Wellness Pvt Ltd" /></div>
+              <div class="fg"><label for="payBankName">Bank Name</label><input type="text" id="payBankName" placeholder="e.g. HDFC Bank / SBI" /></div>
+              <div class="fg"><label for="payBankAccount">Account Number</label><input type="text" id="payBankAccount" placeholder="Account number" /></div>
+              <div class="fg"><label for="payBankIfsc">IFSC Code</label><input type="text" id="payBankIfsc" placeholder="e.g. HDFC0001234" /></div>
+            </div>
+          </div>
+
+          <!-- Other Custom Payment Method / Link -->
+          <div class="card settings-card">
+            <h3>🔗 Other Payment Method (Card / Razorpay / Custom Link)</h3>
+            <label class="check-row" style="margin-top:10px;">
+              <input type="checkbox" id="payCustomEnabled" />
+              <span>Show an extra payment link / method button</span>
+            </label>
+            <div class="form-grid-2" style="margin-top:12px;">
+              <div class="fg"><label for="payCustomLabel">Method Label / Button Text</label><input type="text" id="payCustomLabel" placeholder="e.g. Pay by Card / Razorpay Link" /></div>
+              <div class="fg"><label for="payCustomUrl">Payment Link URL (https://...)</label><input type="text" id="payCustomUrl" placeholder="https://rzp.io/l/..." /></div>
+            </div>
+            <div class="fg" style="margin-top:12px;">
+              <label for="payCustomNote">Short Note (Optional)</label>
+              <input type="text" id="payCustomNote" placeholder="e.g. Credit Card, Debit Card & NetBanking accepted" />
+            </div>
+          </div>
+
+          <div class="form-actions" style="max-width:760px;">
+            <button type="submit" id="savePaymentsBtn" class="btn btn-primary">💾 Save Payment Methods Live</button>
+          </div>
+        </form>
+      </section>
+
       <!-- ===== TAB: STORE SETTINGS & CHANGE PASSWORD ===== -->
       <section class="tab-panel" id="tab-settings">
         <div class="settings-stack">
@@ -704,6 +824,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/admin.js?v=2"></script>
+  <script type="module" src="js/admin.js?v=3"></script>
 </body>
 </html>
