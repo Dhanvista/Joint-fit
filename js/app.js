@@ -13,7 +13,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js?v=3";
+} from "./firebase-init.js?v=6";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
 const CART_KEY = "aw_cart_v1";
@@ -406,7 +406,7 @@ function renderOnlinePaymentBox() {
   if (!showBox) return;
 
   const { totalPrice } = getCartTotals();
-  const amount = totalPrice > 0 ? totalPrice : Number(liveProducts[0]?.price || 2799);
+  const amount = totalPrice > 0 ? totalPrice : Number(liveProducts[0]?.price || 1999);
 
   // QR code
   const qrWrap = document.getElementById("livePayQrWrap");
@@ -748,9 +748,9 @@ function updateSummary() {
   const fallback = liveProducts[0];
   const displayPack = items.length
     ? items.map((i) => `${i.name} ×${i.qty}`).join(", ")
-    : fallback?.shortLabel || fallback?.name || "Aaryogyawell Joint Pain Oil";
-  const displayMrp = items.length ? totalMrp : Number(fallback?.mrp || 2999);
-  const displayPrice = items.length ? totalPrice : Number(fallback?.price || 2799);
+    : fallback?.shortLabel || fallback?.name || "JointFix (30 Capsules — 1 Bottle)";
+  const displayMrp = items.length ? totalMrp : Number(fallback?.mrp || 2499);
+  const displayPrice = items.length ? totalPrice : Number(fallback?.price || 1999);
 
   const sumPack = document.getElementById("sumPackLabel");
   const sumMrp = document.getElementById("sumMrp");
@@ -821,11 +821,12 @@ try {
   onSnapshot(
     query(collection(db, "products"), where("active", "==", true)),
     (snap) => {
-      if (!snap.empty) {
-        liveProducts = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99))
-          .map((p) => ({
+    const rows = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((p) => !["joint-pain-oil-1", "joint-pain-oil-2"].includes(p.id))
+      .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
+    if (rows.length) {
+      liveProducts = rows.map((p) => ({
             ...p,
             shortLabel: p.shortLabel || `${p.name}${p.volume ? ` (${p.volume})` : ""}`,
             label: p.label || `${p.name}${p.volume ? ` — ${p.volume}` : ""}`,
@@ -845,10 +846,12 @@ try {
     query(collection(db, "reviews"), where("visible", "==", true)),
     (snap) => {
       if (!snap.empty) {
+        // Skip legacy oil-specific placeholder reviews until updated from Admin Panel
         const rows = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((r) => !/ऑयल|तेल|मालिश/.test(String(r.text || "")))
           .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
-        renderReviews(rows);
+        if (rows.length) renderReviews(rows);
       }
     },
     () => {}
@@ -959,7 +962,7 @@ form?.addEventListener("submit", async (e) => {
     city,
     state,
     pincode,
-    productId: items[0]?.id || liveProducts[0]?.id || "joint-pain-oil-1",
+    productId: items[0]?.id || liveProducts[0]?.id || "jointfix-cap-1",
     packLabel: packSummary.slice(0, 180),
     items: items.map(({ id, name, price, qty, lineTotal }) => ({ id, name, price, qty, lineTotal })),
     quantity: Math.min(20, totalQty),
@@ -999,7 +1002,7 @@ form?.addEventListener("submit", async (e) => {
     document.getElementById("recTotal").textContent = inr(orderDoc.amount);
 
     const waMsg = [
-      `नमस्ते Aaryogyawell टीम!`,
+      `नमस्ते ArogyaWell टीम!`,
       `मेरा नया ऑर्डर कन्फर्म करें:`,
       `ऑर्डर ID: ${orderId}`,
       `नाम: ${fullName}`,
