@@ -14,7 +14,7 @@ window.AARYOGYAWELL_CONFIG = {
   supportEmail: "contact@aarogyawell.com",
   companyAddress: "Rishikesh, Uttarakhand - 249201, India",
 
-  announcementText: "🌿 Free Delivery + Cash on Delivery उपलब्ध • 100% सुरक्षित ऑर्डर!",
+  announcementText: "🔥 BUY 1 GET 1 FREE ऑफर! आज ही ऑर्डर करें JointFix (30 Capsules) — सीमित स्टॉक!",
   remainingStock: 11,
   countdownMinutes: 15,
 
@@ -28,7 +28,7 @@ window.AARYOGYAWELL_CONFIG = {
       quantity: 1,
       mrp: 2499,
       price: 1999,
-      badge: "Free Delivery + COD",
+      badge: "BUY 1 GET 1 FREE",
       volume: "30 Capsules",
       image: "images/product-bottle.jpg",
       featured: true,

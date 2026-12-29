@@ -1,8 +1,8 @@
 /**
- * Aaryogyawell Customer Landing Page (100% Customer-Dedicated)
- * - Live real-time sync with Firebase Cloud Firestore (`aaryogya-wellness`):
- *   products, reviews, store settings, full CMS content/images, and payment/QR config.
- * - Minimal-click Shopping Cart + Express Checkout + UPI/QR/Bank/Custom payment options.
+ * ArogyaWell Healthcare — JointFix (30 Capsules) Lead Generation Landing Page
+ * - Real-time sync with Firebase Cloud Firestore (`aaryogya-wellness`).
+ * - Simple 3-field Lead/Order Form: Name, Phone, Full Address (no online payment/COD).
+ * - Multi-item Cart + Swiggy-style "+ Add to Cart" & live qty stepper on every product card.
  */
 import {
   db,
@@ -13,7 +13,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js?v=7";
+} from "./firebase-init.js?v=8";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
 const CART_KEY = "aw_cart_v1";
@@ -51,12 +51,6 @@ function sanitizeImageUrl(url) {
   return "";
 }
 
-function sanitizeLinkUrl(url) {
-  if (!url) return "";
-  const trimmed = String(url).trim();
-  return trimmed.startsWith("https://") || trimmed.startsWith("http://") ? trimmed : "";
-}
-
 let toastTimer;
 function showCartToast(msg) {
   const el = document.getElementById("cartToast");
@@ -87,32 +81,7 @@ let liveSettings = {
   remainingStock: cfg.remainingStock
 };
 
-let livePayment = {
-  codEnabled: true,
-  codTitle: "Cash on Delivery (COD)",
-  codSub: "पार्सल मिलने पर पैसा दें",
-  prepaidEnabled: true,
-  upiId: "",
-  upiName: "Aaryogya Wellness",
-  qrUrl: "",
-  showGpay: true,
-  showPhonepe: true,
-  showPaytm: true,
-  requireUtr: false,
-  instructions: "",
-  bankEnabled: false,
-  bankHolder: "",
-  bankName: "",
-  bankAccount: "",
-  bankIfsc: "",
-  customEnabled: false,
-  customLabel: "",
-  customUrl: "",
-  customNote: ""
-};
-
 let liveProducts = [...cfg.packs];
-let selectedPayment = "COD";
 let cart = [];
 
 try {
@@ -150,6 +119,11 @@ function getCartTotals() {
     };
   });
   return { items, totalQty, totalMrp, totalPrice };
+}
+
+function getItemQty(productId) {
+  const found = cart.find((c) => c.id === productId);
+  return found ? Math.max(0, Number(found.qty) || 0) : 0;
 }
 
 function addToCart(productId, openDrawer = false) {
@@ -242,7 +216,6 @@ function renderCartUI() {
   const drawerTotal = document.getElementById("drawerCartTotal");
   if (drawerTotal) drawerTotal.textContent = inr(totalPrice);
 
-  // Drawer body
   const drawerBody = document.getElementById("cartDrawerItems");
   if (drawerBody) {
     if (!items.length) {
@@ -269,7 +242,6 @@ function renderCartUI() {
     }
   }
 
-  // Inline mini cart inside order form
   const formCartList = document.getElementById("formCartList");
   if (formCartList) {
     if (!items.length) {
@@ -295,12 +267,11 @@ function renderCartUI() {
   }
 
   updateSummary();
-  renderOnlinePaymentBox();
   renderExtraCatalog();
   renderPackOptions();
 }
 
-// Event delegation for cart buttons
+// Event delegation
 document.addEventListener("click", (e) => {
   const dec = e.target.closest("[data-qty-dec]");
   if (dec) { updateCartQty(dec.dataset.qtyDec, -1); return; }
@@ -332,21 +303,16 @@ document.addEventListener("click", (e) => {
 // ---------- Apply Store Settings ----------
 function applySettings() {
   const annEl = document.getElementById("announcementText");
-  if (annEl && liveSettings.announcementText && !/slipper|स्लीपर/i.test(liveSettings.announcementText)) {
+  if (
+    annEl &&
+    liveSettings.announcementText &&
+    !/slipper|स्लीपर|online full payment|cod/i.test(liveSettings.announcementText)
+  ) {
     annEl.textContent = liveSettings.announcementText;
   }
 
   const stockEl = document.getElementById("stockCount");
   if (stockEl && liveSettings.remainingStock !== undefined) stockEl.textContent = liveSettings.remainingStock;
-
-  const waFloat = document.getElementById("floatingWaLink");
-  if (waFloat) {
-    waFloat.href =
-      "https://wa.me/" +
-      String(liveSettings.whatsappNumber || "").replace(/\D/g, "") +
-      "?text=" +
-      encodeURIComponent(liveSettings.whatsappMessage || "");
-  }
 
   const emailEl = document.getElementById("supportEmailLink");
   if (emailEl && liveSettings.supportEmail) {
@@ -359,149 +325,6 @@ function applySettings() {
 
   updateSummary();
 }
-
-// ---------- Apply Live Payment & QR Config ----------
-function applyPaymentSettings() {
-  const codCard = document.querySelector('[data-payment-card="COD"]');
-  const preCard = document.querySelector('[data-payment-card="PREPAID"]');
-  const codTitle = document.getElementById("codTitleText");
-  const codSub = document.getElementById("codSubText");
-
-  if (codTitle) codTitle.textContent = livePayment.codTitle || "Cash on Delivery (COD)";
-  if (codSub) codSub.textContent = livePayment.codSub || "पार्सल मिलने पर पैसा दें";
-
-  if (codCard) codCard.hidden = !livePayment.codEnabled;
-  if (preCard) preCard.hidden = !livePayment.prepaidEnabled;
-
-  // Auto-select valid payment method if one is disabled
-  if (selectedPayment === "COD" && !livePayment.codEnabled && livePayment.prepaidEnabled) {
-    selectedPayment = "PREPAID";
-  } else if (selectedPayment === "PREPAID" && !livePayment.prepaidEnabled && livePayment.codEnabled) {
-    selectedPayment = "COD";
-  }
-
-  document.querySelectorAll('[name="paymentMethod"]').forEach((r) => {
-    r.checked = r.value === selectedPayment;
-    r.closest(".option-card")?.classList.toggle("selected", r.checked);
-  });
-
-  renderOnlinePaymentBox();
-  updateSummary();
-}
-
-function renderOnlinePaymentBox() {
-  const box = document.getElementById("onlinePaymentBox");
-  if (!box) return;
-  const showBox = selectedPayment === "PREPAID" && livePayment.prepaidEnabled;
-  box.hidden = !showBox;
-  if (!showBox) return;
-
-  const { totalPrice } = getCartTotals();
-  const amount = totalPrice > 0 ? totalPrice : Number(liveProducts[0]?.price || 1999);
-
-  // QR code
-  const qrWrap = document.getElementById("livePayQrWrap");
-  const qrImg = document.getElementById("livePayQrImg");
-  const qrSrc = sanitizeImageUrl(livePayment.qrUrl);
-  if (qrWrap && qrImg) {
-    if (qrSrc) {
-      qrImg.src = qrSrc;
-      qrWrap.hidden = false;
-    } else {
-      qrWrap.hidden = true;
-    }
-  }
-
-  // UPI ID + Copy + Deep links
-  const upiRow = document.getElementById("liveUpiRow");
-  const upiIdText = document.getElementById("liveUpiIdText");
-  const appsWrap = document.getElementById("liveUpiApps");
-  const upiId = (livePayment.upiId || "").trim();
-
-  if (upiRow && upiIdText) {
-    if (upiId) {
-      upiIdText.textContent = upiId;
-      upiRow.hidden = false;
-    } else {
-      upiRow.hidden = true;
-    }
-  }
-
-  if (appsWrap) {
-    if (upiId) {
-      const pn = encodeURIComponent(livePayment.upiName || "Aaryogya Wellness");
-      const tn = encodeURIComponent("Aaryogya Wellness Order");
-      const upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${pn}&am=${amount}&cu=INR&tn=${tn}`;
-      const buttons = [];
-      if (livePayment.showGpay !== false) buttons.push(`<a class="pay-app-btn gpay" href="${upiLink}">GPay • ₹${amount}</a>`);
-      if (livePayment.showPhonepe !== false) buttons.push(`<a class="pay-app-btn phonepe" href="${upiLink}">PhonePe • ₹${amount}</a>`);
-      if (livePayment.showPaytm !== false) buttons.push(`<a class="pay-app-btn paytm" href="${upiLink}">Paytm • ₹${amount}</a>`);
-      appsWrap.innerHTML = buttons.join("");
-      appsWrap.hidden = buttons.length === 0;
-    } else {
-      appsWrap.hidden = true;
-    }
-  }
-
-  // Bank transfer
-  const bankBox = document.getElementById("liveBankBox");
-  if (bankBox) {
-    if (livePayment.bankEnabled && (livePayment.bankAccount || livePayment.bankIfsc)) {
-      bankBox.innerHTML = `
-        <strong>🏦 Bank Transfer Details:</strong><br>
-        ${livePayment.bankHolder ? `A/C Name: <strong>${escapeHtml(livePayment.bankHolder)}</strong><br>` : ""}
-        ${livePayment.bankName ? `Bank: <strong>${escapeHtml(livePayment.bankName)}</strong><br>` : ""}
-        ${livePayment.bankAccount ? `A/C No.: <strong class="num">${escapeHtml(livePayment.bankAccount)}</strong><br>` : ""}
-        ${livePayment.bankIfsc ? `IFSC: <strong class="num">${escapeHtml(livePayment.bankIfsc)}</strong>` : ""}
-      `;
-      bankBox.hidden = false;
-    } else {
-      bankBox.hidden = true;
-    }
-  }
-
-  // Custom payment link
-  const customWrap = document.getElementById("liveCustomPayWrap");
-  const customUrl = sanitizeLinkUrl(livePayment.customUrl);
-  if (customWrap) {
-    if (livePayment.customEnabled && customUrl) {
-      customWrap.innerHTML = `
-        <a class="pay-custom-btn" href="${escapeHtml(customUrl)}" target="_blank" rel="noopener">
-          ${escapeHtml(livePayment.customLabel || "Pay Online Securely")}
-        </a>
-        ${livePayment.customNote ? `<div class="pay-custom-note">${escapeHtml(livePayment.customNote)}</div>` : ""}
-      `;
-      customWrap.hidden = false;
-    } else {
-      customWrap.hidden = true;
-    }
-  }
-
-  // Instructions
-  const instEl = document.getElementById("livePayInstructions");
-  if (instEl) {
-    if (livePayment.instructions) {
-      instEl.textContent = livePayment.instructions;
-      instEl.hidden = false;
-    } else {
-      instEl.hidden = true;
-    }
-  }
-
-  const utrStar = document.getElementById("utrReqStar");
-  if (utrStar) utrStar.hidden = !livePayment.requireUtr;
-}
-
-document.getElementById("copyUpiBtn")?.addEventListener("click", async () => {
-  const upiId = (livePayment.upiId || "").trim();
-  if (!upiId) return;
-  try {
-    await navigator.clipboard.writeText(upiId);
-    showCartToast("UPI ID कॉपी हो गया!");
-  } catch (_) {
-    showCartToast(upiId);
-  }
-});
 
 // ---------- Lightbox Zoom Modal ----------
 const lightbox = document.getElementById("lightboxModal");
@@ -608,15 +431,10 @@ function handleStickyVisibility() {
 window.addEventListener("scroll", handleStickyVisibility, { passive: true });
 handleStickyVisibility();
 
-// ---------- Dynamic Products Rendering ----------
+// ---------- Dynamic Products Menu Rendering ----------
 const packOptionsWrap = document.getElementById("packOptions");
 const catalogSection = document.getElementById("dynamicProductsSection");
 const catalogGrid = document.getElementById("catalogGrid");
-
-function getItemQty(productId) {
-  const found = cart.find((c) => c.id === productId);
-  return found ? Math.max(0, Number(found.qty) || 0) : 0;
-}
 
 function renderPackOptions() {
   if (!packOptionsWrap) return;
@@ -625,9 +443,10 @@ function renderPackOptions() {
     const qty = getItemQty(pack.id);
     const label = document.createElement("div");
     label.className = "option-card" + (qty > 0 ? " selected" : "");
+    const cleanBadge = (pack.badge && !/cod|online/i.test(pack.badge)) ? pack.badge : "BUY 1 GET 1 FREE";
     label.innerHTML = `
       <span class="option-card-left">
-        <span class="option-title" style="display:block;">${escapeHtml(pack.label || pack.name)}<br><span class="option-sub">${escapeHtml(pack.badge || "Free Delivery + COD")}</span></span>
+        <span class="option-title" style="display:block;">${escapeHtml(pack.label || pack.name)}<br><span class="option-sub">${escapeHtml(cleanBadge)}</span></span>
       </span>
       <span style="display:flex;align-items:center;gap:8px;">
         <span class="option-price"><s>${inr(pack.mrp)}</s>${inr(pack.price)}</span>
@@ -660,12 +479,10 @@ function renderExtraCatalog() {
     return;
   }
 
-  // Show ALL active products in the crisp menu grid with Swiggy-style + Add to Cart & live qty stepper
   catalogGrid.innerHTML = liveProducts
     .map((p) => {
       const imgUrl = sanitizeImageUrl(p.image) || "images/product-bottle.jpg";
-      const savings = Math.max(0, Number(p.mrp || 0) - Number(p.price || 0));
-      const badgeText = p.badge || (savings > 0 ? `₹${savings} बचत` : "100% आयुर्वेदिक");
+      const badgeText = (p.badge && !/cod|online/i.test(p.badge)) ? p.badge : "🔥 BUY 1 GET 1";
       const qty = getItemQty(p.id);
       return `
         <article class="catalog-card">
@@ -735,7 +552,7 @@ function renderReviews(reviews) {
 
 // ---------- Order Summary ----------
 function updateSummary() {
-  const { items, totalMrp, totalPrice } = getCartTotals();
+  const { items, totalQty, totalMrp, totalPrice } = getCartTotals();
   const fallback = liveProducts[0];
   const displayPack = items.length
     ? items.map((i) => `${i.name} ×${i.qty}`).join(", ")
@@ -751,34 +568,19 @@ function updateSummary() {
   if (sumMrp) sumMrp.textContent = inr(displayMrp);
   if (sumTotal) sumTotal.textContent = inr(displayPrice);
 
-  // Also keep sticky bottom bar synced with live cart total & item count
-  const { totalQty } = getCartTotals();
   const stickyNow = document.querySelector(".sticky-now");
   const stickyBtn = document.querySelector(".sticky-btn");
-  if (stickyNow) {
-    stickyNow.textContent = totalQty > 0 ? inr(totalPrice) : inr(displayPrice);
-  }
+  if (stickyNow) stickyNow.textContent = totalQty > 0 ? inr(totalPrice) : inr(displayPrice);
   if (stickyBtn) {
     stickyBtn.textContent =
       totalQty > 0
-        ? `ऑर्डर करें (${totalQty} आइटम • ${inr(totalPrice)}) →`
-        : "BUY NOW • अभी ऑर्डर करें";
+        ? `अभी ऑर्डर पक्का करें (${totalQty} आइटम • ${inr(totalPrice)})`
+        : "अभी ऑर्डर पक्का करें";
   }
 }
 
-document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    selectedPayment = radio.value;
-    document.querySelectorAll("[data-payment-card]").forEach((c) => c.classList.remove("selected"));
-    radio.closest(".option-card")?.classList.add("selected");
-    renderOnlinePaymentBox();
-    updateSummary();
-  });
-});
-
 // Initialize defaults immediately
 applySettings();
-applyPaymentSettings();
 renderPackOptions();
 renderExtraCatalog();
 renderCartUI();
@@ -792,22 +594,16 @@ try {
     }
   }, () => {});
 
-  onSnapshot(doc(db, "settings", "payment"), (snap) => {
-    if (snap.exists()) {
-      livePayment = { ...livePayment, ...snap.data() };
-      applyPaymentSettings();
-    }
-  }, () => {});
-
   onSnapshot(
     query(collection(db, "products"), where("active", "==", true)),
     (snap) => {
-    const rows = snap.docs
-      .map((d) => ({ id: d.id, ...d.data() }))
-      .filter((p) => !["joint-pain-oil-1", "joint-pain-oil-2"].includes(p.id))
-      .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
-    if (rows.length) {
-      liveProducts = rows.map((p) => ({
+      if (!snap.empty) {
+        const rows = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((p) => !["joint-pain-oil-1", "joint-pain-oil-2"].includes(p.id))
+          .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
+        if (rows.length) {
+          liveProducts = rows.map((p) => ({
             ...p,
             shortLabel: p.shortLabel || `${p.name}${p.volume ? ` (${p.volume})` : ""}`,
             label: p.label || `${p.name}${p.volume ? ` — ${p.volume}` : ""}`,
@@ -815,9 +611,10 @@ try {
             mrp: Number(p.mrp) || Number(p.price) || 0,
             price: Number(p.price) || 0
           }));
-        renderPackOptions();
-        renderExtraCatalog();
-        renderCartUI();
+          renderPackOptions();
+          renderExtraCatalog();
+          renderCartUI();
+        }
       }
     },
     () => {}
@@ -827,7 +624,6 @@ try {
     query(collection(db, "reviews"), where("visible", "==", true)),
     (snap) => {
       if (!snap.empty) {
-        // Skip legacy oil-specific placeholder reviews until updated from Admin Panel
         const rows = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .filter((r) => !/ऑयल|तेल|मालिश/.test(String(r.text || "")))
@@ -841,17 +637,20 @@ try {
   const IMAGE_SLOTS = [
     "heroBanner", "productBottle", "doctorAvatar",
     "customer1", "customer2", "customer3", "customer4",
-    "herb1", "herb2", "herb3", "herb4",
-    "step1", "step2", "step3"
+    "herb1", "herb2", "herb3", "herb4"
   ];
 
+  // Filter out stale slipper/COD/Online payment copy from live CMS overrides
   onSnapshot(doc(db, "settings", "content"), (snap) => {
     if (!snap.exists()) return;
     const data = snap.data();
+    const blockedKeys = new Set([
+      "heroPriceTag", "heroCtaText", "heroCtaSub", "offerTitle", "offerDesc"
+    ]);
     Object.keys(data).forEach((key) => {
-      if (key === "faqs" || key === "updatedAt") return;
+      if (key === "faqs" || key === "updatedAt" || blockedKeys.has(key)) return;
       const val = data[key];
-      if (typeof val === "string" && val.trim() !== "" && !/slipper|स्लीपर/i.test(val)) {
+      if (typeof val === "string" && val.trim() !== "" && !/slipper|स्लीपर|online full payment/i.test(val)) {
         document.querySelectorAll(`[data-cms="${key}"]`).forEach((el) => { el.textContent = val; });
       }
     });
@@ -859,7 +658,7 @@ try {
       const faqList = document.getElementById("faqList");
       if (faqList) {
         faqList.innerHTML = data.faqs
-          .filter((f) => f && f.q && f.a)
+          .filter((f) => f && f.q && f.a && !/ऑनलाइन|COD/i.test(f.a))
           .map(
             (f, idx) => `
             <details class="faq-item"${idx === 0 ? " open" : ""}>
@@ -882,7 +681,7 @@ try {
   });
 } catch (_) {}
 
-// ---------- Order Form Validation & Submission ----------
+// ---------- Simple 3-Field Lead / Order Form Submission ----------
 const form = document.getElementById("orderForm");
 const successBox = document.getElementById("orderSuccess");
 const submitBtn = document.getElementById("submitOrderBtn");
@@ -907,32 +706,24 @@ form?.addEventListener("submit", async (e) => {
   const fullName = document.getElementById("fullName").value.trim();
   const phone = document.getElementById("phone").value.replace(/\D/g, "");
   const address = document.getElementById("address").value.trim();
-  const city = document.getElementById("city").value.trim();
-  const state = document.getElementById("state").value;
-  const pincode = document.getElementById("pincode").value.replace(/\D/g, "");
-  const utrNumber = (document.getElementById("utrNumber")?.value || "").trim();
 
   let valid = true;
-  ["fullName", "phone", "address", "city", "state", "pincode", "utrNumber"].forEach((k) => setError(k, ""));
+  ["fullName", "phone", "address"].forEach((k) => setError(k, ""));
 
   if (fullName.length < 2) { setError("fullName", "कृपया अपना पूरा नाम लिखें।"); valid = false; }
   if (!/^[6-9]\d{9}$/.test(phone)) { setError("phone", "कृपया सही 10 अंकों का मोबाइल नंबर डालें।"); valid = false; }
-  if (address.length < 8) { setError("address", "कृपया पूरा पता (मकान नं., गली, लैंडमार्क) लिखें।"); valid = false; }
-  if (city.length < 2) { setError("city", "कृपया अपना शहर या जिला लिखें।"); valid = false; }
-  if (!state) { setError("state", "कृपया अपना राज्य चुनें।"); valid = false; }
-  if (!/^\d{6}$/.test(pincode)) { setError("pincode", "कृपया सही 6 अंकों का पिन कोड डालें।"); valid = false; }
-  if (selectedPayment === "PREPAID" && livePayment.requireUtr && utrNumber.length < 6) {
-    setError("utrNumber", "कृपया पेमेंट का UTR / Transaction ID डालें।");
-    valid = false;
-  }
+  if (address.length < 8) { setError("address", "कृपया अपना पूरा पता लिखें।"); valid = false; }
 
   if (!valid) {
     if (statusEl) statusEl.textContent = "कृपया लाल रंग में दिखाए गए फ़ील्ड सही करें।";
     return;
   }
 
+  // Extract 6-digit pincode from full address if customer typed one (keeps Firestore rule happy!)
+  const pinMatch = address.match(/\b[1-9]\d{5}\b/);
+  const extractedPin = pinMatch ? pinMatch[0] : "000000";
+
   const orderId = generateOrderId();
-  const isPrepaid = selectedPayment === "PREPAID";
   const packSummary = items.map((i) => `${i.name} ×${i.qty}`).join(", ");
 
   const orderDoc = {
@@ -940,19 +731,20 @@ form?.addEventListener("submit", async (e) => {
     fullName,
     phone,
     address,
-    city,
-    state,
-    pincode,
+    city: "Address Provided",
+    state: "India",
+    pincode: extractedPin,
     productId: items[0]?.id || liveProducts[0]?.id || "jointfix-cap-1",
     packLabel: packSummary.slice(0, 180),
     items: items.map(({ id, name, price, qty, lineTotal }) => ({ id, name, price, qty, lineTotal })),
     quantity: Math.min(20, totalQty),
     mrp: totalMrp,
     amount: totalPrice,
-    paymentMethod: isPrepaid ? "Online Full Payment (Prepaid)" : "Cash on Delivery (COD)",
-    paymentType: isPrepaid ? "PREPAID" : "COD",
-    utrNumber: isPrepaid ? utrNumber : "",
-    freeGift: "No",
+    offer: "BUY 1 GET 1 FREE",
+    paymentMethod: "Order Lead (Call to Confirm)",
+    paymentType: "LEAD",
+    utrNumber: "",
+    freeGift: "Buy 1 Get 1",
     status: "New",
     trackingId: "",
     courier: "",
@@ -976,30 +768,10 @@ form?.addEventListener("submit", async (e) => {
     document.getElementById("recOrderId").textContent = orderId;
     document.getElementById("recName").textContent = fullName;
     document.getElementById("recPhone").textContent = phone;
-    document.getElementById("recAddress").textContent = `${address}, ${city}, ${state} - ${pincode}`;
+    document.getElementById("recAddress").textContent = address;
     document.getElementById("recPack").textContent = packSummary;
-    document.getElementById("recPayment").textContent = orderDoc.paymentMethod + (utrNumber ? ` (UTR: ${utrNumber})` : "");
     document.getElementById("recTotal").textContent = inr(orderDoc.amount);
 
-    const waMsg = [
-      `नमस्ते ArogyaWell टीम!`,
-      `मेरा नया ऑर्डर कन्फर्म करें:`,
-      `ऑर्डर ID: ${orderId}`,
-      `नाम: ${fullName}`,
-      `मोबाइल: ${phone}`,
-      `पता: ${address}, ${city}, ${state} - ${pincode}`,
-      `आइटम्स: ${packSummary}`,
-      `पेमेंट: ${orderDoc.paymentMethod}${utrNumber ? `\nUTR: ${utrNumber}` : ""}`,
-      `कुल राशि: ${inr(orderDoc.amount)}`
-    ].join("\n");
-
-    document.getElementById("waOrderConfirmBtn").href =
-      "https://wa.me/" +
-      String(liveSettings.whatsappNumber || "").replace(/\D/g, "") +
-      "?text=" +
-      encodeURIComponent(waMsg);
-
-    // Clear cart after successful order
     cart = [];
     saveCart();
     renderCartUI();
@@ -1012,14 +784,12 @@ form?.addEventListener("submit", async (e) => {
     if (statusEl) statusEl.textContent = "ऑर्डर सेव नहीं हो पाया। कृपया इंटरनेट चेक करें और दोबारा प्रयास करें।";
   } finally {
     submitBtn.disabled = false;
-    submitBtn.querySelector(".cta-btn-main").textContent = "अभी ऑर्डर पक्का करें (ORDER NOW)";
+    submitBtn.querySelector(".cta-btn-main").textContent = "अभी ऑर्डर पक्का करें";
   }
 });
 
 document.getElementById("placeAnotherOrder")?.addEventListener("click", () => {
   form.reset();
-  selectedPayment = livePayment.codEnabled ? "COD" : "PREPAID";
-  applyPaymentSettings();
   renderCartUI();
   successBox.classList.remove("is-visible");
   form.style.display = "grid";

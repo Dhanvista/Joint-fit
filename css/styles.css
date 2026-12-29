@@ -878,6 +878,32 @@ button, input, select, textarea {
   padding: 16px 12px;
 }
 
+.htu-card.expert-guidance-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 14px;
+}
+
+.expert-avatar {
+  border-color: #fde047;
+}
+
+.expert-copy h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.expert-copy p {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.95);
+}
+
 .htu-header {
   text-align: center;
   margin-bottom: 12px;

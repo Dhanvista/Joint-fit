@@ -22,7 +22,7 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   updatePassword
-} from "../../js/firebase-init.js?v=7";
+} from "../../js/firebase-init.js?v=8";
 
 // ---------- Default Seed Data (JointFix – Advanced Joint Support, 30 Capsules) ----------
 const DEFAULT_PRODUCTS = [
@@ -566,7 +566,7 @@ function getFilteredOrders() {
   return allOrders.filter((o) => {
     if (st !== "ALL" && o.status !== st) return false;
     if (pay !== "ALL") {
-      const pType = o.paymentType || (String(o.paymentMethod).toLowerCase().includes("prepaid") ? "PREPAID" : "COD");
+      const pType = o.paymentType || (String(o.paymentMethod).toLowerCase().includes("prepaid") ? "PREPAID" : String(o.paymentMethod).toLowerCase().includes("lead") ? "LEAD" : "COD");
       if (pType !== pay) return false;
     }
     if (dt !== "ALL") {
@@ -642,7 +642,7 @@ function renderOrdersDashboard() {
 
   tbody.innerHTML = filtered
     .map((o) => {
-      const pType = o.paymentType || (String(o.paymentMethod).toLowerCase().includes("prepaid") ? "PREPAID" : "COD");
+      const pType = o.paymentType || (String(o.paymentMethod).toLowerCase().includes("prepaid") ? "PREPAID" : String(o.paymentMethod).toLowerCase().includes("lead") ? "LEAD" : "COD");
       const receivedStr = formatIST(o.createdAt || o.createdAtClient);
       const waText = encodeURIComponent(
         `नमस्ते ${o.fullName} जी,\nआपका Aaryogyawell ऑर्डर (${o.orderId}) — ${o.packLabel} (${inr(o.amount)}) हमें प्राप्त हो गया है। वर्तमान स्थिति: ${o.status}${o.trackingId ? `\nTracking ID: ${o.trackingId} (${o.courier || "Courier"})` : ""}\nधन्यवाद!`
@@ -670,7 +670,7 @@ function renderOrdersDashboard() {
           </td>
           <td>
             <div><strong>${inr(o.amount)}</strong></div>
-            <span class="pay-pill ${pType === "PREPAID" ? "prepaid" : "cod"}">${pType === "PREPAID" ? "PREPAID" : "COD"}</span>
+            <span class="pay-pill ${pType === "PREPAID" ? "prepaid" : "cod"}">${pType === "PREPAID" ? "PREPAID" : pType === "LEAD" ? "LEAD" : "COD"}</span>
             ${o.utrNumber ? `<div class="cell-sub"><strong>UTR:</strong> ${escapeHtml(o.utrNumber)}</div>` : ""}
             ${o.freeGift && o.freeGift !== "No" ? `<br><span class="gift-tag">🎁 ${escapeHtml(o.freeGift)}</span>` : ""}
           </td>
