@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <main class="page-shell">
@@ -332,7 +332,7 @@
     <!-- 8b. Live Product Menu / Catalog -->
     <section class="section-pad" id="dynamicProductsSection">
       <h2 class="section-title">हमारे आयुर्वेदिक उत्पाद</h2>
-      <p class="section-sub">कार्ड पर <strong>+ Add to Cart</strong> दबाएं — कई आइटम एक साथ ऑर्डर करें</p>
+      <p class="section-sub">पसंद करें और सीधे ऑर्डर पक्का करें</p>
       <div class="catalog-grid" id="catalogGrid"></div>
     </section>
 
@@ -424,8 +424,7 @@
           </div>
 
           <div class="field-group">
-            <label>आपके कार्ट में आइटम / पैक चुनें</label>
-            <div class="cart-mini-list" id="formCartList"></div>
+            <label>पैक / प्रोडक्ट चुनें</label>
             <div class="option-cards" id="packOptions"></div>
           </div>
 
@@ -497,37 +496,8 @@
       <span class="sticky-now" data-cms="heroPrice">₹1,999</span>
       <span class="sticky-badge" data-cms="heroPriceTag">BUY 1 GET 1 FREE</span>
     </div>
-    <div class="sticky-btn-row">
-      <button type="button" class="sticky-cart-btn" id="openCartBtn" aria-label="Open Cart">
-        🛒 <span id="stickyCartCount" class="cart-badge">0</span>
-      </button>
-      <button type="button" class="sticky-btn" data-express-buy>अभी ऑर्डर पक्का करें</button>
-    </div>
+    <button type="button" class="sticky-btn" data-express-buy>अभी ऑर्डर पक्का करें</button>
   </div>
-
-  <!-- Slide-Up Shopping Cart Drawer -->
-  <div class="cart-drawer-backdrop" id="cartBackdrop" hidden></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="शॉपिंग कार्ट" hidden>
-    <div class="cart-drawer-head">
-      <h3>🛒 आपका कार्ट (<span id="drawerCartCount">0</span>)</h3>
-      <button type="button" class="cart-close" id="closeCartBtn" aria-label="बंद करें">×</button>
-    </div>
-    <div class="cart-drawer-body" id="cartDrawerItems"></div>
-    <div class="cart-drawer-foot">
-      <div class="cart-total-row">
-        <span>कुल राशि (Free Delivery):</span>
-        <strong id="drawerCartTotal" class="num">₹0</strong>
-      </div>
-      <div class="cart-gift-note">🔥 BUY 1 GET 1 FREE • Free Delivery</div>
-      <button type="button" class="cta-btn" id="drawerCheckoutBtn">
-        <span class="cta-btn-main">अभी ऑर्डर पक्का करें →</span>
-        <span class="cta-btn-sub">सिर्फ़ नाम, नंबर और पता भरें</span>
-      </button>
-    </div>
-  </aside>
-
-  <!-- Quick Cart Toast -->
-  <div class="cart-toast" id="cartToast" role="status"></div>
 
   <!-- Lightbox Modal -->
   <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="इमेज प्रीव्यू">
@@ -535,7 +505,7 @@
     <div class="lightbox-content" id="lightboxContent"></div>
   </div>
 
-  <script src="js/config.js?v=8"></script>
-  <script type="module" src="js/app.js?v=8"></script>
+  <script src="js/config.js?v=9"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>
