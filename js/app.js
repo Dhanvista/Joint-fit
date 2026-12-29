@@ -12,7 +12,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js?v=9";
+} from "./firebase-init.js?v=10";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
 
@@ -154,15 +154,7 @@ lightbox?.addEventListener("click", (e) => { if (e.target === lightbox) closeLig
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 
 // ---------- Scroll to Order Form ----------
-function scrollToOrderForm(productId) {
-  if (productId) {
-    const found = liveProducts.find((p) => p.id === productId);
-    if (found) {
-      selectedPack = found;
-      renderPackOptions();
-      updateSummary();
-    }
-  }
+function scrollToOrderForm() {
   const formSection = document.getElementById("orderFormSection");
   if (formSection) {
     formSection.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -223,80 +215,6 @@ function handleStickyVisibility() {
 window.addEventListener("scroll", handleStickyVisibility, { passive: true });
 handleStickyVisibility();
 
-// ---------- Direct Pack Selector (no cart) ----------
-const packOptionsWrap = document.getElementById("packOptions");
-const catalogSection = document.getElementById("dynamicProductsSection");
-const catalogGrid = document.getElementById("catalogGrid");
-
-function renderPackOptions() {
-  if (!packOptionsWrap) return;
-  if (!liveProducts.some((p) => p.id === selectedPack?.id)) {
-    selectedPack = liveProducts[0];
-  }
-  packOptionsWrap.innerHTML = "";
-  liveProducts.forEach((pack) => {
-    const checked = pack.id === selectedPack?.id;
-    const cleanBadge = (pack.badge && !/cod|online/i.test(pack.badge)) ? pack.badge : "BUY 1 GET 1 FREE";
-    const label = document.createElement("label");
-    label.className = "option-card" + (checked ? " selected" : "");
-    label.innerHTML = `
-      <span class="option-card-left">
-        <input type="radio" name="packId" value="${escapeHtml(pack.id)}" ${checked ? "checked" : ""}>
-        <span class="option-title" style="display:block;">${escapeHtml(pack.label || pack.name)}<br><span class="option-sub">${escapeHtml(cleanBadge)}</span></span>
-      </span>
-      <span class="option-price"><s>${inr(pack.mrp)}</s>${inr(pack.price)}</span>
-    `;
-    packOptionsWrap.appendChild(label);
-  });
-
-  packOptionsWrap.querySelectorAll('input[name="packId"]').forEach((radio) => {
-    radio.addEventListener("change", () => {
-      selectedPack = liveProducts.find((p) => p.id === radio.value) || liveProducts[0];
-      packOptionsWrap.querySelectorAll(".option-card").forEach((c) => c.classList.remove("selected"));
-      radio.closest(".option-card")?.classList.add("selected");
-      updateSummary();
-    });
-  });
-}
-
-function renderCatalog() {
-  if (!catalogSection || !catalogGrid) return;
-  if (!liveProducts.length) {
-    catalogSection.hidden = true;
-    return;
-  }
-
-  catalogGrid.innerHTML = liveProducts
-    .map((p) => {
-      const imgUrl = sanitizeImageUrl(p.image) || "images/product-bottle.jpg";
-      const badgeText = (p.badge && !/cod|online/i.test(p.badge)) ? p.badge : "🔥 BUY 1 GET 1";
-      return `
-        <article class="catalog-card">
-          <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" data-zoom-img />
-          <div class="catalog-info">
-            <span class="catalog-badge">${escapeHtml(badgeText)}</span>
-            <h3>${escapeHtml(p.name)}${p.volume ? ` (${escapeHtml(p.volume)})` : ""}</h3>
-            ${p.description ? `<p class="catalog-desc">${escapeHtml(p.description)}</p>` : ""}
-            <div class="catalog-buy-row">
-              <span class="catalog-price">
-                ${p.mrp && Number(p.mrp) > Number(p.price) ? `<s>${inr(p.mrp)}</s>` : ""}
-                ${inr(p.price)}
-              </span>
-              <button type="button" class="catalog-buy-btn" data-select-product="${escapeHtml(p.id)}">ऑर्डर करें</button>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-
-  catalogGrid.querySelectorAll("[data-select-product]").forEach((btn) => {
-    btn.addEventListener("click", () => scrollToOrderForm(btn.dataset.selectProduct));
-  });
-
-  catalogSection.hidden = false;
-}
-
 // ---------- Dynamic Reviews ----------
 function renderReviews(reviews) {
   const listEl = document.getElementById("reviewsList");
@@ -338,8 +256,6 @@ function updateSummary() {
 
 // Initialize defaults immediately
 applySettings();
-renderPackOptions();
-renderCatalog();
 updateSummary();
 
 // ---------- Real-Time Firebase Firestore Listeners ----------
@@ -368,8 +284,7 @@ try {
             mrp: Number(p.mrp) || Number(p.price) || 0,
             price: Number(p.price) || 0
           }));
-          renderPackOptions();
-          renderCatalog();
+          selectedPack = liveProducts[0];
           updateSummary();
         }
       }
@@ -538,7 +453,6 @@ form?.addEventListener("submit", async (e) => {
 document.getElementById("placeAnotherOrder")?.addEventListener("click", () => {
   form.reset();
   selectedPack = liveProducts[0];
-  renderPackOptions();
   updateSummary();
   successBox.classList.remove("is-visible");
   form.style.display = "grid";
