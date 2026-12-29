@@ -24,38 +24,22 @@ import {
   updatePassword
 } from "../../js/firebase-init.js?v=8";
 
-// ---------- Default Seed Data (JointFix – Advanced Joint Support, 30 Capsules) ----------
+// ---------- Default Seed Data (JointFix – BUY 1 GET 1 FREE) ----------
 const DEFAULT_PRODUCTS = [
   {
-    id: "jointfix-cap-1",
-    name: "JointFix – Advanced Joint Support",
-    label: "1 Bottle (30 Capsules) — ट्रायल पैक",
-    shortLabel: "JointFix (30 Capsules — 1 Bottle)",
-    volume: "30 Capsules",
-    description: "ArogyaWell Healthcare का सुरक्षित व प्राकृतिक डाइटरी सप्लीमेंट — Supports Joint Health, Mobility & Reduces Inflammation.",
+    id: "jointfix-bogo",
+    name: "JointFix – Advanced Joint Support (Buy 1 Get 1)",
+    label: "BUY 1 GET 1 FREE (2 × 30 Capsules)",
+    shortLabel: "JointFix (30 Capsules) — BUY 1 GET 1 FREE",
+    volume: "30 Capsules × 2",
+    description: "ArogyaWell Healthcare का सुरक्षित व प्राकृतिक डाइटरी सप्लीमेंट — BUY 1 GET 1 FREE (MRP ₹4,980 → ₹2,490).",
     quantity: 1,
-    mrp: 2499,
-    price: 1999,
-    badge: "Free Delivery + COD",
-    stock: 11,
+    mrp: 4980,
+    price: 2490,
+    badge: "BUY 1 GET 1 FREE • 50% बचत",
+    stock: 15,
     image: "images/product-bottle.jpg",
     sortOrder: 1,
-    active: true
-  },
-  {
-    id: "jointfix-cap-2",
-    name: "JointFix – Advanced Joint Support (Combo)",
-    label: "2 Bottles (60 Capsules) — बेस्ट वैल्यू पैक",
-    shortLabel: "JointFix (60 Capsules — 2 Bottles)",
-    volume: "60 Capsules",
-    description: "2 बॉटल कॉम्बो पैक — बेहतर जोड़ों की सेहत और ₹1,499 की अतिरिक्त बचत के साथ।",
-    quantity: 2,
-    mrp: 4998,
-    price: 3499,
-    badge: "₹1,499 की अतिरिक्त बचत",
-    stock: 25,
-    image: "images/product-bottle.jpg",
-    sortOrder: 2,
     active: true
   }
 ];
@@ -147,10 +131,10 @@ const DEFAULT_CMS = {
   benefit2: "Helps with Mobility — सीढ़ियाँ चढ़ने और रोज़ाना चलने-फिरने में आसानी",
   benefit3: "Reduces Inflammation — जोड़ों की सूजन और सुबह की जकड़न कम करे",
   benefit4: "Safe & Natural — बिना किसी झंझट आसान 30 Capsules दैनिक कोर्स",
-  heroMrp: "₹2,499",
-  heroPrice: "₹1,999",
-  heroPriceTag: "Free Delivery + COD",
-  heroSavings: "₹500 बचत",
+  heroMrp: "₹4,980",
+  heroPrice: "₹2,490",
+  heroPriceTag: "BUY 1 GET 1 FREE",
+  heroSavings: "50% बचत",
   heroCtaText: "अभी ऑर्डर करें • BUY NOW",
   heroCtaSub: "Free Delivery • COD उपलब्ध",
   customersTitle: "हमारे खुश ग्राहक",

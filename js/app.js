@@ -12,7 +12,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js?v=10";
+} from "./firebase-init.js?v=11";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
 
@@ -246,12 +246,14 @@ function updateSummary() {
   const sumMrp = document.getElementById("sumMrp");
   const sumTotal = document.getElementById("sumTotal");
 
+  const displayMrp = Number(selectedPack.mrp || 4980);
+  const displayPrice = Number(selectedPack.price || 2490);
   if (sumPack) sumPack.textContent = selectedPack.shortLabel || selectedPack.name;
-  if (sumMrp) sumMrp.textContent = inr(selectedPack.mrp || selectedPack.price);
-  if (sumTotal) sumTotal.textContent = inr(selectedPack.price);
+  if (sumMrp) sumMrp.textContent = inr(displayMrp);
+  if (sumTotal) sumTotal.textContent = inr(displayPrice);
 
   const stickyNow = document.querySelector(".sticky-now");
-  if (stickyNow) stickyNow.textContent = inr(selectedPack.price);
+  if (stickyNow) stickyNow.textContent = inr(displayPrice);
 }
 
 // Initialize defaults immediately
@@ -273,7 +275,7 @@ try {
       if (!snap.empty) {
         const rows = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((p) => !["joint-pain-oil-1", "joint-pain-oil-2"].includes(p.id))
+          .filter((p) => !["joint-pain-oil-1", "joint-pain-oil-2", "jointfix-cap-1", "jointfix-cap-2"].includes(p.id))
           .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
         if (rows.length) {
           liveProducts = rows.map((p) => ({
