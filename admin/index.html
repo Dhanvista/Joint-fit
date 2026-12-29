@@ -12,7 +12,7 @@
 
   <!-- SheetJS for real Microsoft Excel (.xlsx) export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="css/admin.css?v=6" />
+  <link rel="stylesheet" href="css/admin.css?v=7" />
 </head>
 <body>
 
@@ -261,7 +261,7 @@
         <div class="cms-stack">
           <!-- All Images Manager (saved individually per slot so no size limits!) -->
           <details class="cms-group card" open>
-            <summary>🖼️ All Website Images (15 Photos — Click Upload or Paste URL)</summary>
+            <summary>🖼️ All Website Images (14 Photos — Click Upload or Paste URL)</summary>
             <div class="cms-group-body">
               <div class="cms-images-grid" id="cmsImagesGrid"></div>
             </div>
@@ -300,9 +300,9 @@
             </div>
           </details>
 
-          <!-- Benefits & Gift Card -->
+          <!-- Benefits Card -->
           <details class="cms-group card">
-            <summary>✅ Benefits Card & Free Gift Box</summary>
+            <summary>✅ Benefits Card</summary>
             <div class="cms-group-body admin-form">
               <div class="fg"><label>Benefits Card Title</label><input type="text" data-cms-input="benefitsTitle" /></div>
               <div class="form-grid-2">
@@ -311,13 +311,6 @@
                 <div class="fg"><label>Benefit 3</label><input type="text" data-cms-input="benefit3" /></div>
                 <div class="fg"><label>Benefit 4</label><input type="text" data-cms-input="benefit4" /></div>
               </div>
-              <div class="form-grid-2">
-                <div class="fg"><label>Gift Box Header</label><input type="text" data-cms-input="giftBoxHeader" /></div>
-                <div class="fg"><label>Gift Box Title</label><input type="text" data-cms-input="giftBoxTitle" /></div>
-                <div class="fg"><label>Gift Bullet 1</label><input type="text" data-cms-input="giftBullet1" /></div>
-                <div class="fg"><label>Gift Bullet 2</label><input type="text" data-cms-input="giftBullet2" /></div>
-              </div>
-              <div class="fg"><label>Gift Box Footer Note</label><input type="text" data-cms-input="giftBoxFoot" /></div>
             </div>
           </details>
 
@@ -390,10 +383,8 @@
             <div class="cms-group-body admin-form">
               <div class="fg"><label>Offer Box Title</label><input type="text" data-cms-input="offerTitle" /></div>
               <div class="fg"><label>Offer Box Description</label><textarea rows="2" data-cms-input="offerDesc"></textarea></div>
-              <div class="form-grid-3">
-                <div class="fg"><label>Combo Main Product Name</label><input type="text" data-cms-input="comboMainName" /></div>
-                <div class="fg"><label>Combo Free Gift Name</label><input type="text" data-cms-input="comboGiftName" /></div>
-                <div class="fg"><label>Combo Gift MRP (e.g. ₹999)</label><input type="text" data-cms-input="comboGiftValue" /></div>
+              <div class="fg">
+                <label>Combo Main Product Name</label><input type="text" data-cms-input="comboMainName" />
               </div>
               <div class="fg"><label>Footer Brand Name</label><input type="text" data-cms-input="footerBrand" /></div>
               <div class="fg"><label>Footer Disclaimer</label><textarea rows="2" data-cms-input="footerDisclaimer"></textarea></div>
@@ -449,7 +440,7 @@
             <h3>📱 UPI / PhonePe / Google Pay / Paytm / QR Code</h3>
             <label class="check-row" style="margin-top:10px;">
               <input type="checkbox" id="payPrepaidEnabled" checked />
-              <span>Enable Online Full Payment (unlocks Free Gift!)</span>
+              <span>Enable Online Full Payment (UPI / QR / Bank / Link)</span>
             </label>
 
             <div class="form-grid-2" style="margin-top:12px;">
@@ -541,7 +532,7 @@
             <form id="settingsForm" class="admin-form">
               <div class="fg">
                 <label for="setAnnouncement">Top Announcement Strip Text</label>
-                <input type="text" id="setAnnouncement" placeholder="🎁 हर Online Full Payment पर ₹999 की एक्यूप्रेशर स्लीपर बिल्कुल FREE!" />
+                <input type="text" id="setAnnouncement" placeholder="🌿 Free Delivery + Cash on Delivery उपलब्ध • 100% सुरक्षित ऑर्डर!" />
               </div>
 
               <div class="form-grid-2">
@@ -558,17 +549,6 @@
               <div class="fg">
                 <label for="setWaMessage">Default WhatsApp Greeting Message</label>
                 <input type="text" id="setWaMessage" />
-              </div>
-
-              <div class="form-grid-2">
-                <div class="fg">
-                  <label for="setGiftName">Prepaid Free Gift Name</label>
-                  <input type="text" id="setGiftName" placeholder="Acupressure Health Slipper" />
-                </div>
-                <div class="fg">
-                  <label for="setGiftValue">Free Gift Value (₹)</label>
-                  <input type="number" id="setGiftValue" min="0" />
-                </div>
               </div>
 
               <div class="form-grid-2">
@@ -824,6 +804,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/admin.js?v=6"></script>
+  <script type="module" src="js/admin.js?v=7"></script>
 </body>
 </html>

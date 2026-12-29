@@ -22,7 +22,7 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   updatePassword
-} from "../../js/firebase-init.js?v=6";
+} from "../../js/firebase-init.js?v=7";
 
 // ---------- Default Seed Data (JointFix – Advanced Joint Support, 30 Capsules) ----------
 const DEFAULT_PRODUCTS = [
@@ -117,7 +117,6 @@ const DEFAULT_REVIEWS = [
 const IMAGE_SLOTS = [
   { key: "heroBanner", label: "Hero Main Banner", hint: "Doctor + Product (3:4 portrait)", defaultUrl: "images/hero-banner.jpg", maxSize: 900 },
   { key: "productBottle", label: "Product Bottle Packshot", hint: "Final Offer Box (1:1)", defaultUrl: "images/product-bottle.jpg", maxSize: 620 },
-  { key: "slipper", label: "Free Gift (Acupressure Slipper)", hint: "Hero & Offer Gift Card", defaultUrl: "images/acupressure-slipper.jpg", maxSize: 620 },
   { key: "doctorAvatar", label: "Doctor Avatar Photo", hint: "Doctor Consultation Strip", defaultUrl: "images/doctor-avatar.jpg", maxSize: 420 },
   { key: "customer1", label: "Happy Customer Photo 1", hint: "2×2 Gallery Top-Left", defaultUrl: "images/customer-1.jpg", maxSize: 620 },
   { key: "customer2", label: "Happy Customer Photo 2", hint: "2×2 Gallery Top-Right", defaultUrl: "images/customer-2.jpg", maxSize: 620 },
@@ -152,11 +151,6 @@ const DEFAULT_CMS = {
   heroPrice: "₹1,999",
   heroPriceTag: "Free Delivery + COD",
   heroSavings: "₹500 बचत",
-  giftBoxHeader: "★ हर Online Full Payment पर FREE Acupressure Slipper",
-  giftBoxTitle: "FREE Acupressure Slipper",
-  giftBullet1: "✓ एक्यूप्रेशर पॉइंट्स पर आराम",
-  giftBullet2: "✓ बेहतर ब्लड सर्कुलेशन व चलना-फिरना",
-  giftBoxFoot: "हर Online Full Payment पर: ₹999 की Acupressure Slipper FREE!",
   heroCtaText: "अभी ऑर्डर करें • BUY NOW",
   heroCtaSub: "Free Delivery • COD उपलब्ध",
   customersTitle: "हमारे खुश ग्राहक",
@@ -194,11 +188,9 @@ const DEFAULT_CMS = {
   spec3Val: "1–2 कैप्सूल दिन में 2 बार पानी के साथ (या चिकित्सक के निर्देशानुसार)",
   spec4Key: "स्टोरेज व सावधानी",
   spec4Val: "ठंडी व सूखी जगह रखें • गर्भवती/स्तनपान कराने वाली महिलाएं सेवन न करें",
-  offerTitle: "मेगा विंटर कॉम्बो ऑफर – सीमित समय के लिए",
-  offerDesc: "हर Online Full Payment करने पर पाएं JointFix (30 Capsules) के साथ ₹999 की Acupressure Slipper बिल्कुल मुफ्त!",
+  offerTitle: "स्पेशल कॉम्बो ऑफर – सीमित समय के लिए",
+  offerDesc: "आज ही ऑर्डर करें JointFix (30 Capsules) — Free Delivery + Cash on Delivery उपलब्ध!",
   comboMainName: "JointFix – Advanced Joint Support (30 Capsules)",
-  comboGiftName: "Acupressure Health Slipper",
-  comboGiftValue: "₹999",
   footerBrand: "AROGYAWELL HEALTHCARE",
   footerDisclaimer: "सावधानी व अस्वीकरण (Caution & Disclaimer): गर्भवती या स्तनपान कराने वाली महिलाएं सेवन न करें। यदि आप किसी दवा पर हैं तो चिकित्सक से सलाह लें। यह डाइटरी सप्लीमेंट किसी बीमारी के निदान, उपचार या रोकथाम के लिए नहीं है। परिणाम व्यक्ति-व्यक्ति के अनुसार भिन्न हो सकते हैं। © 2026 ArogyaWell Healthcare."
 };
@@ -502,8 +494,6 @@ function startRealtimeListeners() {
       document.getElementById("setStock").value = s.remainingStock ?? 11;
       document.getElementById("setWhatsapp").value = s.whatsappNumber || "";
       document.getElementById("setWaMessage").value = s.whatsappMessage || "";
-      document.getElementById("setGiftName").value = s.freeGiftName || "";
-      document.getElementById("setGiftValue").value = s.freeGiftValue ?? 999;
       document.getElementById("setEmail").value = s.supportEmail || "";
       document.getElementById("setAddress").value = s.companyAddress || "";
     }
@@ -1434,8 +1424,6 @@ document.getElementById("settingsForm").addEventListener("submit", async (e) => 
     remainingStock: Number(document.getElementById("setStock").value) || 11,
     whatsappNumber: document.getElementById("setWhatsapp").value.replace(/\D/g, ""),
     whatsappMessage: document.getElementById("setWaMessage").value.trim(),
-    freeGiftName: document.getElementById("setGiftName").value.trim() || "Acupressure Health Slipper",
-    freeGiftValue: Number(document.getElementById("setGiftValue").value) || 999,
     supportEmail: document.getElementById("setEmail").value.trim(),
     companyAddress: document.getElementById("setAddress").value.trim(),
     updatedAt: serverTimestamp()

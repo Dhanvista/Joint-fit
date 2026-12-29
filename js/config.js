@@ -14,7 +14,7 @@ window.AARYOGYAWELL_CONFIG = {
   supportEmail: "contact@aarogyawell.com",
   companyAddress: "Rishikesh, Uttarakhand - 249201, India",
 
-  announcementText: "🎁 हर Online Full Payment पर ₹999 की Acupressure Health Slipper बिल्कुल FREE!",
+  announcementText: "🌿 Free Delivery + Cash on Delivery उपलब्ध • 100% सुरक्षित ऑर्डर!",
   remainingStock: 11,
   countdownMinutes: 15,
 
@@ -48,10 +48,5 @@ window.AARYOGYAWELL_CONFIG = {
       featured: false,
       active: true
     }
-  ],
-
-  freeGift: {
-    name: "Acupressure Health Slipper",
-    value: 999
-  }
+  ]
 };

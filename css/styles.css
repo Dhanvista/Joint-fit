@@ -1193,6 +1193,11 @@ button, input, select, textarea {
   margin-bottom: 14px;
 }
 
+.combo-cards.combo-single {
+  grid-template-columns: minmax(0, 240px);
+  justify-content: center;
+}
+
 .combo-card {
   background: #ffffff;
   border: 1.5px solid var(--lm-border);

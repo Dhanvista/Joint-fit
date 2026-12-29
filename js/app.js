@@ -13,7 +13,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js?v=6";
+} from "./firebase-init.js?v=7";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
 const CART_KEY = "aw_cart_v1";
@@ -84,9 +84,7 @@ let liveSettings = {
   supportEmail: cfg.supportEmail,
   companyAddress: cfg.companyAddress,
   announcementText: cfg.announcementText,
-  remainingStock: cfg.remainingStock,
-  freeGiftName: cfg.freeGift.name,
-  freeGiftValue: cfg.freeGift.value
+  remainingStock: cfg.remainingStock
 };
 
 let livePayment = {
@@ -311,12 +309,6 @@ document.addEventListener("click", (e) => {
   const del = e.target.closest("[data-cart-del]");
   if (del) { removeFromCart(del.dataset.cartDel); return; }
 
-  const addFlag = e.target.closest("[data-add-flagship]");
-  if (addFlag) {
-    addToCart(liveProducts[0]?.id, false);
-    return;
-  }
-
   const expressBtn = e.target.closest("[data-express-buy]");
   if (expressBtn) {
     ensureCartNotEmpty();
@@ -340,7 +332,9 @@ document.addEventListener("click", (e) => {
 // ---------- Apply Store Settings ----------
 function applySettings() {
   const annEl = document.getElementById("announcementText");
-  if (annEl && liveSettings.announcementText) annEl.textContent = liveSettings.announcementText;
+  if (annEl && liveSettings.announcementText && !/slipper|स्लीपर/i.test(liveSettings.announcementText)) {
+    annEl.textContent = liveSettings.announcementText;
+  }
 
   const stockEl = document.getElementById("stockCount");
   if (stockEl && liveSettings.remainingStock !== undefined) stockEl.textContent = liveSettings.remainingStock;
@@ -362,9 +356,6 @@ function applySettings() {
 
   const addrEl = document.getElementById("companyAddress");
   if (addrEl && liveSettings.companyAddress) addrEl.textContent = liveSettings.companyAddress;
-
-  const prepaidSub = document.getElementById("prepaidSubText");
-  if (prepaidSub) prepaidSub.textContent = `🎁 FREE ₹${liveSettings.freeGiftValue} ${liveSettings.freeGiftName}`;
 
   updateSummary();
 }
@@ -754,20 +745,10 @@ function updateSummary() {
 
   const sumPack = document.getElementById("sumPackLabel");
   const sumMrp = document.getElementById("sumMrp");
-  const sumGift = document.getElementById("sumGift");
   const sumTotal = document.getElementById("sumTotal");
 
   if (sumPack) sumPack.textContent = displayPack;
   if (sumMrp) sumMrp.textContent = inr(displayMrp);
-  if (sumGift) {
-    if (selectedPayment === "PREPAID") {
-      sumGift.textContent = `FREE ${liveSettings.freeGiftName} (₹${liveSettings.freeGiftValue})`;
-      sumGift.classList.add("gift-unlocked");
-    } else {
-      sumGift.textContent = "सिर्फ Online Full Payment पर";
-      sumGift.classList.remove("gift-unlocked");
-    }
-  }
   if (sumTotal) sumTotal.textContent = inr(displayPrice);
 
   // Also keep sticky bottom bar synced with live cart total & item count
@@ -858,7 +839,7 @@ try {
   );
 
   const IMAGE_SLOTS = [
-    "heroBanner", "productBottle", "slipper", "doctorAvatar",
+    "heroBanner", "productBottle", "doctorAvatar",
     "customer1", "customer2", "customer3", "customer4",
     "herb1", "herb2", "herb3", "herb4",
     "step1", "step2", "step3"
@@ -870,7 +851,7 @@ try {
     Object.keys(data).forEach((key) => {
       if (key === "faqs" || key === "updatedAt") return;
       const val = data[key];
-      if (typeof val === "string" && val.trim() !== "") {
+      if (typeof val === "string" && val.trim() !== "" && !/slipper|स्लीपर/i.test(val)) {
         document.querySelectorAll(`[data-cms="${key}"]`).forEach((el) => { el.textContent = val; });
       }
     });
@@ -971,7 +952,7 @@ form?.addEventListener("submit", async (e) => {
     paymentMethod: isPrepaid ? "Online Full Payment (Prepaid)" : "Cash on Delivery (COD)",
     paymentType: isPrepaid ? "PREPAID" : "COD",
     utrNumber: isPrepaid ? utrNumber : "",
-    freeGift: isPrepaid ? `${liveSettings.freeGiftName} (FREE)` : "No",
+    freeGift: "No",
     status: "New",
     trackingId: "",
     courier: "",
@@ -998,7 +979,6 @@ form?.addEventListener("submit", async (e) => {
     document.getElementById("recAddress").textContent = `${address}, ${city}, ${state} - ${pincode}`;
     document.getElementById("recPack").textContent = packSummary;
     document.getElementById("recPayment").textContent = orderDoc.paymentMethod + (utrNumber ? ` (UTR: ${utrNumber})` : "");
-    document.getElementById("recGift").textContent = orderDoc.freeGift;
     document.getElementById("recTotal").textContent = inr(orderDoc.amount);
 
     const waMsg = [
@@ -1010,7 +990,6 @@ form?.addEventListener("submit", async (e) => {
       `पता: ${address}, ${city}, ${state} - ${pincode}`,
       `आइटम्स: ${packSummary}`,
       `पेमेंट: ${orderDoc.paymentMethod}${utrNumber ? `\nUTR: ${utrNumber}` : ""}`,
-      `फ्री गिफ्ट: ${orderDoc.freeGift}`,
       `कुल राशि: ${inr(orderDoc.amount)}`
     ].join("\n");
 
