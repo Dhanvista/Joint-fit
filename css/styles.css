@@ -640,6 +640,39 @@ button, input, select, textarea {
   text-align: center;
 }
 
+/* ---------- Real Customer Video Reviews Grid ---------- */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.video-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--lm-border);
+  background: #0f172a;
+  box-shadow: 0 3px 12px rgba(15, 34, 71, 0.1);
+}
+
+.review-video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  display: block;
+  object-fit: cover;
+  background: #0f172a;
+}
+
+.video-caption {
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--lm-primary-deep);
+  background: #ffffff;
+  border-top: 1px solid var(--lm-border);
+  text-align: center;
+}
+
 /* ---------- 9 Herbs Ingredient Cards ---------- */
 .herb-grid {
   display: grid;

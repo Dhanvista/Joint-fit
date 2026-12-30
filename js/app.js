@@ -12,7 +12,7 @@ import {
   query,
   where,
   serverTimestamp
-} from "./firebase-init.js?v=11";
+} from "./firebase-init.js?v=12";
 
 const cfg = window.AARYOGYAWELL_CONFIG;
 
@@ -214,6 +214,16 @@ function handleStickyVisibility() {
 
 window.addEventListener("scroll", handleStickyVisibility, { passive: true });
 handleStickyVisibility();
+
+// ---------- Auto-pause sibling testimonial videos ----------
+const reviewVideos = Array.from(document.querySelectorAll(".review-video"));
+reviewVideos.forEach((vid) => {
+  vid.addEventListener("play", () => {
+    reviewVideos.forEach((other) => {
+      if (other !== vid && !other.paused) other.pause();
+    });
+  });
+});
 
 // ---------- Dynamic Reviews ----------
 function renderReviews(reviews) {
