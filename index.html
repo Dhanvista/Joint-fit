@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=13" />
+  <link rel="stylesheet" href="css/styles.css?v=14" />
 </head>
 <body>
   <main class="page-shell">
@@ -125,86 +125,114 @@
       </div>
     </section>
 
-    <!-- 4b. Real Customer Video Reviews (Autoplay Reels, No Controls / No Download) -->
+    <!-- 4b. Real Customer Video Reviews (Page-by-Page Carousel, No Controls / No Download) -->
     <section class="section-pad video-section" aria-label="ग्राहकों के वीडियो अनुभव">
       <div class="video-badge-wrap">
         <span class="video-trust-pill"><span class="video-pill-stars">★★★★★</span> 4.9/5 • सत्यापित ग्राहक वीडियो</span>
       </div>
       <h2 class="section-title">हमारे ग्राहकों के वीडियो अनुभव</h2>
-      <p class="section-sub">साउंड सुनने के लिए किसी भी वीडियो पर टैप करें</p>
+      <p class="section-sub">स्वाइप करें या तीर दबाएं • साउंड के लिए वीडियो पर टैप करें</p>
 
-      <div class="video-grid">
-        <div class="video-card" data-video-card role="button" tabindex="0" aria-label="ग्राहक अनुभव 1 — साउंड चालू या बंद करें">
-          <video class="review-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
-            <source src="videos/review-1.mp4?v=13#t=0.5" type="video/mp4" />
-          </video>
-          <div class="video-top-scrim" aria-hidden="true"></div>
-          <div class="video-overlay-top">
-            <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
-            <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
-              <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
-              <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            </button>
+      <div class="video-carousel-wrap">
+        <button type="button" class="video-nav-btn video-nav-prev" id="videoPrevBtn" aria-label="पिछला वीडियो">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+
+        <div class="video-track" id="videoTrack" aria-label="वीडियो स्लाइडर">
+          <div class="video-slide">
+            <div class="video-card" data-video-card data-slide-index="0" role="button" tabindex="0" aria-label="ग्राहक अनुभव 1 — साउंड चालू या बंद करें">
+              <video class="review-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
+                <source src="videos/review-1.mp4?v=13#t=0.5" type="video/mp4" />
+              </video>
+              <div class="video-top-scrim" aria-hidden="true"></div>
+              <div class="video-overlay-top">
+                <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
+                <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
+                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+                  <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                </button>
+              </div>
+              <div class="video-overlay-bottom" aria-hidden="true">
+                <span class="video-stars">★★★★★</span>
+                <span class="video-label">ग्राहक अनुभव 1</span>
+              </div>
+            </div>
           </div>
-          <div class="video-overlay-bottom" aria-hidden="true">
-            <span class="video-stars">★★★★★</span>
-            <span class="video-label">ग्राहक अनुभव 1</span>
+
+          <div class="video-slide">
+            <div class="video-card" data-video-card data-slide-index="1" role="button" tabindex="0" aria-label="ग्राहक अनुभव 2 — साउंड चालू या बंद करें">
+              <video class="review-video" muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
+                <source src="videos/review-2.mp4?v=13#t=0.5" type="video/mp4" />
+              </video>
+              <div class="video-top-scrim" aria-hidden="true"></div>
+              <div class="video-overlay-top">
+                <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
+                <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
+                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+                  <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                </button>
+              </div>
+              <div class="video-overlay-bottom" aria-hidden="true">
+                <span class="video-stars">★★★★★</span>
+                <span class="video-label">ग्राहक अनुभव 2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-slide">
+            <div class="video-card" data-video-card data-slide-index="2" role="button" tabindex="0" aria-label="ग्राहक अनुभव 3 — साउंड चालू या बंद करें">
+              <video class="review-video" muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
+                <source src="videos/review-3.mp4?v=13#t=0.5" type="video/mp4" />
+              </video>
+              <div class="video-top-scrim" aria-hidden="true"></div>
+              <div class="video-overlay-top">
+                <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
+                <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
+                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+                  <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                </button>
+              </div>
+              <div class="video-overlay-bottom" aria-hidden="true">
+                <span class="video-stars">★★★★★</span>
+                <span class="video-label">ग्राहक अनुभव 3</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-slide">
+            <div class="video-card" data-video-card data-slide-index="3" role="button" tabindex="0" aria-label="ग्राहक अनुभव 4 — साउंड चालू या बंद करें">
+              <video class="review-video" muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
+                <source src="videos/review-4.mp4?v=13#t=0.5" type="video/mp4" />
+              </video>
+              <div class="video-top-scrim" aria-hidden="true"></div>
+              <div class="video-overlay-top">
+                <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
+                <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
+                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+                  <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                </button>
+              </div>
+              <div class="video-overlay-bottom" aria-hidden="true">
+                <span class="video-stars">★★★★★</span>
+                <span class="video-label">ग्राहक अनुभव 4</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="video-card" data-video-card role="button" tabindex="0" aria-label="ग्राहक अनुभव 2 — साउंड चालू या बंद करें">
-          <video class="review-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
-            <source src="videos/review-2.mp4?v=13#t=0.5" type="video/mp4" />
-          </video>
-          <div class="video-top-scrim" aria-hidden="true"></div>
-          <div class="video-overlay-top">
-            <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
-            <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
-              <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
-              <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            </button>
-          </div>
-          <div class="video-overlay-bottom" aria-hidden="true">
-            <span class="video-stars">★★★★★</span>
-            <span class="video-label">ग्राहक अनुभव 2</span>
-          </div>
-        </div>
+        <button type="button" class="video-nav-btn video-nav-next" id="videoNextBtn" aria-label="अगला वीडियो">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </button>
+      </div>
 
-        <div class="video-card" data-video-card role="button" tabindex="0" aria-label="ग्राहक अनुभव 3 — साउंड चालू या बंद करें">
-          <video class="review-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
-            <source src="videos/review-3.mp4?v=13#t=0.5" type="video/mp4" />
-          </video>
-          <div class="video-top-scrim" aria-hidden="true"></div>
-          <div class="video-overlay-top">
-            <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
-            <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
-              <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
-              <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            </button>
-          </div>
-          <div class="video-overlay-bottom" aria-hidden="true">
-            <span class="video-stars">★★★★★</span>
-            <span class="video-label">ग्राहक अनुभव 3</span>
-          </div>
+      <div class="video-pager" aria-label="वीडियो पेज नेविगेशन">
+        <div class="video-dots" id="videoDots">
+          <button type="button" class="video-dot is-active" data-go-slide="0" aria-label="वीडियो 1"></button>
+          <button type="button" class="video-dot" data-go-slide="1" aria-label="वीडियो 2"></button>
+          <button type="button" class="video-dot" data-go-slide="2" aria-label="वीडियो 3"></button>
+          <button type="button" class="video-dot" data-go-slide="3" aria-label="वीडियो 4"></button>
         </div>
-
-        <div class="video-card" data-video-card role="button" tabindex="0" aria-label="ग्राहक अनुभव 4 — साउंड चालू या बंद करें">
-          <video class="review-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
-            <source src="videos/review-4.mp4?v=13#t=0.5" type="video/mp4" />
-          </video>
-          <div class="video-top-scrim" aria-hidden="true"></div>
-          <div class="video-overlay-top">
-            <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
-            <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
-              <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
-              <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-            </button>
-          </div>
-          <div class="video-overlay-bottom" aria-hidden="true">
-            <span class="video-stars">★★★★★</span>
-            <span class="video-label">ग्राहक अनुभव 4</span>
-          </div>
-        </div>
+        <span class="video-counter num" id="videoCounter">1 / 4</span>
       </div>
 
       <p class="video-foot-note">100% वास्तविक ग्राहक वीडियो • बिना किसी फ़िल्टर के अनुभव</p>
@@ -579,6 +607,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script type="module" src="js/app.js?v=13"></script>
+  <script type="module" src="js/app.js?v=14"></script>
 </body>
 </html>

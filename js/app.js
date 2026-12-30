@@ -215,8 +215,15 @@ function handleStickyVisibility() {
 window.addEventListener("scroll", handleStickyVisibility, { passive: true });
 handleStickyVisibility();
 
-// ---------- Seamless Autoplay Testimonial Videos (No Play/Pause UI, No Download) ----------
+// ---------- Page-by-Page Autoplay Testimonial Carousel (No Play/Pause UI, No Download) ----------
+const videoTrack = document.getElementById("videoTrack");
+const videoPrevBtn = document.getElementById("videoPrevBtn");
+const videoNextBtn = document.getElementById("videoNextBtn");
+const videoCounter = document.getElementById("videoCounter");
+const videoDots = Array.from(document.querySelectorAll("[data-go-slide]"));
 const videoCards = Array.from(document.querySelectorAll("[data-video-card]"));
+let activeSlideIndex = 0;
+let isVideoSectionVisible = false;
 
 function muteCard(card) {
   const vid = card.querySelector(".review-video");
@@ -253,6 +260,40 @@ function toggleCardSound(card) {
   }
 }
 
+function syncActiveSlide(index) {
+  if (!videoCards.length) return;
+  const clamped = Math.max(0, Math.min(videoCards.length - 1, index));
+  const changed = clamped !== activeSlideIndex;
+  activeSlideIndex = clamped;
+
+  videoDots.forEach((dot, i) => dot.classList.toggle("is-active", i === clamped));
+  if (videoCounter) videoCounter.textContent = `${clamped + 1} / ${videoCards.length}`;
+  if (videoPrevBtn) videoPrevBtn.disabled = clamped === 0;
+  if (videoNextBtn) videoNextBtn.disabled = clamped === videoCards.length - 1;
+
+  videoCards.forEach((card, i) => {
+    const vid = card.querySelector(".review-video");
+    if (!vid) return;
+    if (i === clamped && isVideoSectionVisible) {
+      const p = vid.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } else if (changed || !isVideoSectionVisible) {
+      muteCard(card);
+      if (!vid.paused) vid.pause();
+    }
+  });
+}
+
+function goToVideoSlide(index) {
+  if (!videoTrack || !videoCards.length) return;
+  const clamped = Math.max(0, Math.min(videoCards.length - 1, index));
+  videoTrack.scrollTo({
+    left: clamped * videoTrack.clientWidth,
+    behavior: "smooth"
+  });
+  syncActiveSlide(clamped);
+}
+
 videoCards.forEach((card) => {
   const vid = card.querySelector(".review-video");
   if (!vid) return;
@@ -276,6 +317,8 @@ videoCards.forEach((card) => {
     toggleCardSound(card);
   });
   card.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); goToVideoSlide(activeSlideIndex + 1); return; }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goToVideoSlide(activeSlideIndex - 1); return; }
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       toggleCardSound(card);
@@ -283,33 +326,43 @@ videoCards.forEach((card) => {
   });
 });
 
-// Start smooth muted playback as soon as cards approach viewport; keep looping silently
-if ("IntersectionObserver" in window && videoCards.length) {
-  const videoObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const card = entry.target;
-        const vid = card.querySelector(".review-video");
-        if (!vid) return;
-        if (entry.isIntersecting) {
-          const p = vid.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
-        } else if (!vid.muted) {
-          muteCard(card);
-        }
-      });
-    },
-    { rootMargin: "240px 0px", threshold: 0.05 }
-  );
-  videoCards.forEach((card) => videoObserver.observe(card));
-} else {
-  videoCards.forEach((card) => {
-    const vid = card.querySelector(".review-video");
-    if (vid) {
-      const p = vid.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
-    }
+videoPrevBtn?.addEventListener("click", () => goToVideoSlide(activeSlideIndex - 1));
+videoNextBtn?.addEventListener("click", () => goToVideoSlide(activeSlideIndex + 1));
+videoDots.forEach((dot) => {
+  dot.addEventListener("click", () => {
+    goToVideoSlide(Number(dot.getAttribute("data-go-slide")) || 0);
   });
+});
+
+if (videoTrack) {
+  let scrollTimer = null;
+  videoTrack.addEventListener(
+    "scroll",
+    () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const w = videoTrack.clientWidth || 1;
+        syncActiveSlide(Math.round(videoTrack.scrollLeft / w));
+      }, 90);
+    },
+    { passive: true }
+  );
+
+  if ("IntersectionObserver" in window) {
+    const trackObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isVideoSectionVisible = entry.isIntersecting;
+          syncActiveSlide(activeSlideIndex);
+        });
+      },
+      { rootMargin: "200px 0px", threshold: 0.1 }
+    );
+    trackObserver.observe(videoTrack);
+  } else {
+    isVideoSectionVisible = true;
+    syncActiveSlide(0);
+  }
 }
 
 // ---------- Dynamic Reviews ----------
