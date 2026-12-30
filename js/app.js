@@ -215,15 +215,102 @@ function handleStickyVisibility() {
 window.addEventListener("scroll", handleStickyVisibility, { passive: true });
 handleStickyVisibility();
 
-// ---------- Auto-pause sibling testimonial videos ----------
-const reviewVideos = Array.from(document.querySelectorAll(".review-video"));
-reviewVideos.forEach((vid) => {
-  vid.addEventListener("play", () => {
-    reviewVideos.forEach((other) => {
-      if (other !== vid && !other.paused) other.pause();
-    });
+// ---------- Seamless Autoplay Testimonial Videos (No Play/Pause UI, No Download) ----------
+const videoCards = Array.from(document.querySelectorAll("[data-video-card]"));
+
+function muteCard(card) {
+  const vid = card.querySelector(".review-video");
+  const btn = card.querySelector("[data-sound-toggle]");
+  if (vid) vid.muted = true;
+  card.classList.remove("is-unmuted");
+  if (btn) {
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "साउंड चालू करें");
+  }
+}
+
+function toggleCardSound(card) {
+  const vid = card.querySelector(".review-video");
+  if (!vid) return;
+  const shouldUnmute = vid.muted || !card.classList.contains("is-unmuted");
+
+  videoCards.forEach((other) => {
+    if (other !== card) muteCard(other);
+  });
+
+  if (shouldUnmute) {
+    vid.muted = false;
+    card.classList.add("is-unmuted");
+    const btn = card.querySelector("[data-sound-toggle]");
+    if (btn) {
+      btn.setAttribute("aria-pressed", "true");
+      btn.setAttribute("aria-label", "साउंड बंद करें");
+    }
+    const p = vid.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  } else {
+    muteCard(card);
+  }
+}
+
+videoCards.forEach((card) => {
+  const vid = card.querySelector(".review-video");
+  if (!vid) return;
+
+  // Enforce silent autoplay, loop, and block browser download/controls
+  vid.defaultMuted = true;
+  vid.muted = true;
+  vid.loop = true;
+  vid.controls = false;
+  vid.removeAttribute("controls");
+  vid.setAttribute("playsinline", "");
+  vid.setAttribute("webkit-playsinline", "");
+
+  card.addEventListener("contextmenu", (e) => e.preventDefault());
+  vid.addEventListener("contextmenu", (e) => e.preventDefault());
+  vid.addEventListener("dragstart", (e) => e.preventDefault());
+
+  // Clicking the card or speaker button toggles sound ONLY (never pauses)
+  card.addEventListener("click", (e) => {
+    e.preventDefault();
+    toggleCardSound(card);
+  });
+  card.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleCardSound(card);
+    }
   });
 });
+
+// Start smooth muted playback as soon as cards approach viewport; keep looping silently
+if ("IntersectionObserver" in window && videoCards.length) {
+  const videoObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const card = entry.target;
+        const vid = card.querySelector(".review-video");
+        if (!vid) return;
+        if (entry.isIntersecting) {
+          const p = vid.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } else if (!vid.muted) {
+          muteCard(card);
+        }
+      });
+    },
+    { rootMargin: "240px 0px", threshold: 0.05 }
+  );
+  videoCards.forEach((card) => videoObserver.observe(card));
+} else {
+  videoCards.forEach((card) => {
+    const vid = card.querySelector(".review-video");
+    if (vid) {
+      const p = vid.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  });
+}
 
 // ---------- Dynamic Reviews ----------
 function renderReviews(reviews) {
