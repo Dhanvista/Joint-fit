@@ -641,6 +641,20 @@ button, input, select, textarea {
 }
 
 /* ---------- Real Customer Video Reviews Showcase (No Controls / No Download) ---------- */
+.featured-video-section {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7fc 100%);
+}
+
+.featured-video-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 2px 12px 4px;
+}
+
+.featured-video-card {
+  max-width: 320px;
+}
+
 .video-section {
   background: linear-gradient(180deg, #f4f7fc 0%, #ffffff 100%);
 }

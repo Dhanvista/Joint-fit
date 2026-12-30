@@ -215,13 +215,15 @@ function handleStickyVisibility() {
 window.addEventListener("scroll", handleStickyVisibility, { passive: true });
 handleStickyVisibility();
 
-// ---------- Page-by-Page Autoplay Testimonial Carousel (No Play/Pause UI, No Download) ----------
+// ---------- Featured Video + Page-by-Page Autoplay Testimonial Carousel (No Play/Pause UI, No Download) ----------
 const videoTrack = document.getElementById("videoTrack");
 const videoPrevBtn = document.getElementById("videoPrevBtn");
 const videoNextBtn = document.getElementById("videoNextBtn");
 const videoCounter = document.getElementById("videoCounter");
 const videoDots = Array.from(document.querySelectorAll("[data-go-slide]"));
-const videoCards = Array.from(document.querySelectorAll("[data-video-card]"));
+const allVideoCards = Array.from(document.querySelectorAll("[data-video-card]"));
+const videoCards = Array.from(document.querySelectorAll("#videoTrack [data-video-card]"));
+const featuredVideoCard = document.querySelector("[data-featured-video]");
 let activeSlideIndex = 0;
 let isVideoSectionVisible = false;
 
@@ -241,7 +243,7 @@ function toggleCardSound(card) {
   if (!vid) return;
   const shouldUnmute = vid.muted || !card.classList.contains("is-unmuted");
 
-  videoCards.forEach((other) => {
+  allVideoCards.forEach((other) => {
     if (other !== card) muteCard(other);
   });
 
@@ -294,7 +296,7 @@ function goToVideoSlide(index) {
   syncActiveSlide(clamped);
 }
 
-videoCards.forEach((card) => {
+allVideoCards.forEach((card) => {
   const vid = card.querySelector(".review-video");
   if (!vid) return;
 
@@ -317,14 +319,37 @@ videoCards.forEach((card) => {
     toggleCardSound(card);
   });
   card.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") { e.preventDefault(); goToVideoSlide(activeSlideIndex + 1); return; }
-    if (e.key === "ArrowLeft") { e.preventDefault(); goToVideoSlide(activeSlideIndex - 1); return; }
+    if (videoCards.includes(card)) {
+      if (e.key === "ArrowRight") { e.preventDefault(); goToVideoSlide(activeSlideIndex + 1); return; }
+      if (e.key === "ArrowLeft") { e.preventDefault(); goToVideoSlide(activeSlideIndex - 1); return; }
+    }
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       toggleCardSound(card);
     }
   });
 });
+
+if (featuredVideoCard) {
+  const fVid = featuredVideoCard.querySelector(".review-video");
+  if (fVid && "IntersectionObserver" in window) {
+    const fObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const p = fVid.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } else {
+            muteCard(featuredVideoCard);
+            if (!fVid.paused) fVid.pause();
+          }
+        });
+      },
+      { rootMargin: "200px 0px", threshold: 0.1 }
+    );
+    fObs.observe(featuredVideoCard);
+  }
+}
 
 videoPrevBtn?.addEventListener("click", () => goToVideoSlide(activeSlideIndex - 1));
 videoNextBtn?.addEventListener("click", () => goToVideoSlide(activeSlideIndex + 1));

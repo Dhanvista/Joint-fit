@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=14" />
+  <link rel="stylesheet" href="css/styles.css?v=15" />
 </head>
 <body>
   <main class="page-shell">
@@ -101,26 +101,27 @@
       </div>
     </section>
 
-    <!-- 4. Happy Customers Photo Grid -->
-    <section class="section-pad">
+    <!-- 4. Happy Customers Featured Video (Replaced 4 crossed-out photos) -->
+    <section class="section-pad featured-video-section" aria-label="हमारे खुश ग्राहक वीडियो">
       <h2 class="section-title" data-cms="customersTitle">हमारे खुश ग्राहक</h2>
-      <p class="section-sub" data-cms="customersSub">हजारों लोगों ने चुना JointFix Capsules (तस्वीर टैप करके ज़ूम करें)</p>
-      <div class="photo-grid">
-        <div class="photo-card" data-zoom-img>
-          <img src="images/customer-1.jpg?v=6" data-img-slot="customer1" alt="JointFix ग्राहक अनुभव 1" loading="lazy" />
-          <div class="photo-caption" data-cms="customer1Cap">चलने-फिरने में सहजता</div>
-        </div>
-        <div class="photo-card" data-zoom-img>
-          <img src="images/customer-2.jpg?v=6" data-img-slot="customer2" alt="JointFix ग्राहक अनुभव 2" loading="lazy" />
-          <div class="photo-caption" data-cms="customer2Cap">बुजुर्गों के लिए भरोसेमंद</div>
-        </div>
-        <div class="photo-card" data-zoom-img>
-          <img src="images/customer-3.jpg?v=6" data-img-slot="customer3" alt="JointFix ग्राहक अनुभव 3" loading="lazy" />
-          <div class="photo-caption" data-cms="customer3Cap">आसान दैनिक कैप्सूल</div>
-        </div>
-        <div class="photo-card" data-zoom-img>
-          <img src="images/customer-4.jpg?v=6" data-img-slot="customer4" alt="JointFix सील-पैक डिलीवरी" loading="lazy" />
-          <div class="photo-caption" data-cms="customer4Cap">सुरक्षित सील-पैक डिलीवरी</div>
+      <p class="section-sub">साउंड सुनने के लिए वीडियो पर टैप करें</p>
+      <div class="featured-video-wrap">
+        <div class="video-card featured-video-card" data-video-card data-featured-video role="button" tabindex="0" aria-label="हमारे खुश ग्राहक वीडियो — साउंड चालू या बंद करें">
+          <video class="review-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback">
+            <source src="videos/review-5.mp4?v=15#t=0.5" type="video/mp4" />
+          </video>
+          <div class="video-top-scrim" aria-hidden="true"></div>
+          <div class="video-overlay-top">
+            <span class="video-verified-pill"><span class="v-check" aria-hidden="true">✔</span> Verified</span>
+            <button type="button" class="video-sound-btn" data-sound-toggle aria-label="साउंड चालू करें" aria-pressed="false">
+              <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+              <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            </button>
+          </div>
+          <div class="video-overlay-bottom" aria-hidden="true">
+            <span class="video-stars">★★★★★</span>
+            <span class="video-label">सत्यापित ग्राहक अनुभव</span>
+          </div>
         </div>
       </div>
     </section>
@@ -607,6 +608,6 @@
   </div>
 
   <script src="js/config.js?v=12"></script>
-  <script type="module" src="js/app.js?v=14"></script>
+  <script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>
