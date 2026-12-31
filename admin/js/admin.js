@@ -1,194 +1,21 @@
 /**
- * Aaryogya Wellness — Dedicated Admin Console Controller
+ * Aaryogya Wellness — Orders-Only Admin Console Controller
  * Real-time 24/7 Firebase Auth + Cloud Firestore + SheetJS (.xlsx) Excel Export
- * Features: Orders Management, Products Manager, Reviews Manager, Live Store Settings
  */
 import {
   db,
   auth,
   collection,
   doc,
-  setDoc,
   updateDoc,
-  deleteDoc,
   onSnapshot,
   query,
   orderBy,
   serverTimestamp,
-  writeBatch,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged,
-  EmailAuthProvider,
-  reauthenticateWithCredential,
-  updatePassword
+  onAuthStateChanged
 } from "../../js/firebase-init.js?v=8";
-
-// ---------- Default Seed Data (JointFix – BUY 1 GET 1 FREE) ----------
-const DEFAULT_PRODUCTS = [
-  {
-    id: "jointfix-bogo",
-    name: "JointFix – Advanced Joint Support (Buy 1 Get 1)",
-    label: "BUY 1 GET 1 FREE (2 × 30 Capsules)",
-    shortLabel: "JointFix (30 Capsules) — BUY 1 GET 1 FREE",
-    volume: "30 Capsules × 2",
-    description: "ArogyaWell Healthcare का सुरक्षित व प्राकृतिक डाइटरी सप्लीमेंट — BUY 1 GET 1 FREE (MRP ₹4,980 → ₹2,490).",
-    quantity: 1,
-    mrp: 4980,
-    price: 2490,
-    badge: "BUY 1 GET 1 FREE • 50% बचत",
-    stock: 15,
-    image: "images/product-bottle.jpg",
-    sortOrder: 1,
-    active: true
-  }
-];
-
-const DEFAULT_REVIEWS = [
-  {
-    id: "review-1",
-    name: "रामेश्वर दयाल",
-    rating: 5,
-    text: "मेरे घुटनों में बहुत जकड़न रहती थी, सीढ़ियाँ चढ़ना मुश्किल था। JointFix कैप्सूल नियमित सुबह-शाम पानी के साथ लेने से बहुत आराम मिला है।",
-    photoUrl: "images/review-bottle-1.jpg?v=6",
-    verified: true,
-    visible: true,
-    sortOrder: 1
-  },
-  {
-    id: "review-2",
-    name: "सुशीला शर्मा",
-    rating: 5,
-    text: "सुबह उठते समय जोड़ों की सूजन और अकड़न बहुत रहती थी। JointFix के 30 Capsules का कोर्स शुरू करने के बाद रोज़ के काम में काफी आसानी हुई है।",
-    photoUrl: "images/review-bottle-2.jpg?v=6",
-    verified: true,
-    visible: true,
-    sortOrder: 2
-  },
-  {
-    id: "review-3",
-    name: "सुरेश कुमार",
-    rating: 5,
-    text: "मैंने 2 बॉटल कॉम्बो मंगवाया था। कोई चिपचिपाहट या झंझट नहीं — बस सुबह-शाम पानी के साथ कैप्सूल लेना है। बहुत बढ़िया क्वालिटी!",
-    photoUrl: "images/review-bottle-3.jpg?v=6",
-    verified: true,
-    visible: true,
-    sortOrder: 3
-  },
-  {
-    id: "review-4",
-    name: "दीपक वर्मा",
-    rating: 5,
-    text: "पिताजी की उम्र 65 साल है, उनके जोड़ों के सपोर्ट के लिए JointFix मंगवाया था। अब वो आराम से सुबह वॉक पर चले जाते हैं।",
-    photoUrl: "",
-    verified: true,
-    visible: true,
-    sortOrder: 4
-  },
-  {
-    id: "review-5",
-    name: "महेश सिंह",
-    rating: 5,
-    text: "सुरक्षित और प्राकृतिक डाइटरी सप्लीमेंट। पैकिंग भी बढ़िया थी और डिलीवरी समय पर मिल गई।",
-    photoUrl: "",
-    verified: true,
-    visible: true,
-    sortOrder: 5
-  }
-];
-
-// ---------- Default CMS Content, FAQs & Image Slots ----------
-const IMAGE_SLOTS = [
-  { key: "heroBanner", label: "Hero Main Banner", hint: "Doctor + Product (3:4 portrait)", defaultUrl: "images/hero-banner.jpg", maxSize: 900 },
-  { key: "productBottle", label: "Product Bottle Packshot", hint: "Final Offer Box (1:1)", defaultUrl: "images/product-bottle.jpg", maxSize: 620 },
-  { key: "doctorAvatar", label: "Doctor Avatar Photo", hint: "Doctor Consultation Strip", defaultUrl: "images/doctor-avatar.jpg", maxSize: 420 },
-  { key: "customer1", label: "Happy Customer Photo 1", hint: "2×2 Gallery Top-Left", defaultUrl: "images/customer-1.jpg", maxSize: 620 },
-  { key: "customer2", label: "Happy Customer Photo 2", hint: "2×2 Gallery Top-Right", defaultUrl: "images/customer-2.jpg", maxSize: 620 },
-  { key: "customer3", label: "Happy Customer Photo 3", hint: "2×2 Gallery Bottom-Left", defaultUrl: "images/customer-3.jpg", maxSize: 620 },
-  { key: "customer4", label: "Happy Customer Photo 4", hint: "2×2 Gallery Bottom-Right", defaultUrl: "images/customer-4.jpg", maxSize: 620 },
-  { key: "herb1", label: "Herb 1: नीलगिरी व गंधपुरा", hint: "Circular thumbnail", defaultUrl: "images/herb-nilgiri.jpg", maxSize: 420 },
-  { key: "herb2", label: "Herb 2: तिल व एरंड तेल", hint: "Circular thumbnail", defaultUrl: "images/herb-til.jpg", maxSize: 420 },
-  { key: "herb3", label: "Herb 3: लौंग व कपूर तेल", hint: "Circular thumbnail", defaultUrl: "images/herb-clove.jpg", maxSize: 420 },
-  { key: "herb4", label: "Herb 4: सोंठ, निगुंडी व अश्वगंधा", hint: "Circular thumbnail", defaultUrl: "images/herb-ashwagandha.jpg", maxSize: 420 },
-  { key: "step1", label: "How to Use — Step 1", hint: "Pour oil in palm", defaultUrl: "images/step-1-pour.jpg", maxSize: 520 },
-  { key: "step2", label: "How to Use — Step 2", hint: "Apply on joint", defaultUrl: "images/step-2-apply.jpg", maxSize: 520 },
-  { key: "step3", label: "How to Use — Step 3", hint: "5 min gentle massage", defaultUrl: "images/step-3-massage.jpg", maxSize: 520 }
-];
-
-const DEFAULT_CMS = {
-  brandPill: "AROGYAWELL",
-  heroBadge: "AROGYAWELL HEALTHCARE • 30 CAPSULES",
-  heroLine1: "JointFix – Advanced Joint Support",
-  heroLine2: "जोड़ों की सेहत व आज़ादी अंदर से",
-  pill1: "जोड़ों को मज़बूती दे",
-  pill2: "चलने-फिरने में सहजता",
-  pill3: "सूजन व जकड़न कम करे",
-  mainHeadline: "JointFix – Advanced Joint Support (30 Capsules) — घुटनों व जोड़ों की मजबूती के लिए दैनिक सप्लीमेंट",
-  ratingScore: "4.9",
-  ratingCount: "(25,000+ संतुष्ट ग्राहक)",
-  benefitsTitle: "JointFix कैप्सूल के मुख्य फायदे",
-  benefit1: "Supports Joint Health — जोड़ों व कार्टिलेज के स्वास्थ्य को सहारा दे",
-  benefit2: "Helps with Mobility — सीढ़ियाँ चढ़ने और रोज़ाना चलने-फिरने में आसानी",
-  benefit3: "Reduces Inflammation — जोड़ों की सूजन और सुबह की जकड़न कम करे",
-  benefit4: "Safe & Natural — बिना किसी झंझट आसान 30 Capsules दैनिक कोर्स",
-  heroMrp: "₹4,980",
-  heroPrice: "₹2,490",
-  heroPriceTag: "BUY 1 GET 1 FREE",
-  heroSavings: "50% बचत",
-  heroCtaText: "अभी ऑर्डर करें • BUY NOW",
-  heroCtaSub: "Free Delivery • COD उपलब्ध",
-  customersTitle: "हमारे खुश ग्राहक",
-  customersSub: "हजारों लोगों ने चुना JointFix Capsules (तस्वीर टैप करके ज़ूम करें)",
-  customer1Cap: "चलने-फिरने में सहजता",
-  customer2Cap: "बुजुर्गों के लिए भरोसेमंद",
-  customer3Cap: "आसान दैनिक कैप्सूल",
-  customer4Cap: "सुरक्षित सील-पैक डिलीवरी",
-  herbsTitle: "JointFix की 4 प्रमुख विशेषताएँ",
-  herbsSub: "Advanced Joint Support — सुरक्षित व प्राकृतिक दैनिक कैप्सूल",
-  herb1Title: "जोड़ों को मज़बूत बनाए",
-  herb1Desc: "Supports Joint Health — अंदर से पोषण देकर जोड़ों और कार्टिलेज को सहारा देता है।",
-  herb2Title: "मोबिलिटी व लचीलापन",
-  herb2Desc: "Helps with Mobility — उठने-बैठने और सीढ़ियाँ चढ़ने में सहजता बढ़ाता है।",
-  herb3Title: "सूजन व जकड़न में राहत",
-  herb3Desc: "Reduces Inflammation — सुबह की अकड़न और जोड़ों की सूजन कम करने में सहायक।",
-  herb4Title: "सुरक्षित व प्राकृतिक",
-  herb4Desc: "Safe & Natural • No Side Effects — नियमित सेवन के लिए आसान 30 Capsules पैक।",
-  htuBadge: "Direction for Use",
-  htuTitle: "कैसे सेवन करें?",
-  step1Text: "1–2 कैप्सूल निकालें",
-  step2Text: "पानी के साथ सेवन करें",
-  step3Text: "नियमित रूप से रोज़ लें",
-  htuTip1Head: "दिन में 2 बार (1–2 कैप्सूल)",
-  htuTip1Text: "या अपने चिकित्सक के निर्देशानुसार लें",
-  htuTip2Head: "स्टोरेज सलाह",
-  htuTip2Text: "ठंडी व सूखी जगह रखें, धूप से दूर & ढक्कन कसकर बंद रखें",
-  doctorTitle: "आयुर्वेदिक विशेषज्ञ मार्गदर्शन",
-  doctorDesc: "ऑर्डर के बाद हमारे अनुभवी विशेषज्ञ से निःशुल्क (Free) परामर्श सुविधा उपलब्ध है।",
-  spec1Key: "उत्पाद का प्रकार (Form)",
-  spec1Val: "JointFix – Advanced Joint Support (30 Capsules • Dietary Supplement)",
-  spec2Key: "निर्माता एवं ब्रांड",
-  spec2Val: "ArogyaWell Healthcare, Rishikesh, Uttarakhand - 249201, India",
-  spec3Key: "सेवन की विधि (Dosage)",
-  spec3Val: "1–2 कैप्सूल दिन में 2 बार पानी के साथ (या चिकित्सक के निर्देशानुसार)",
-  spec4Key: "स्टोरेज व सावधानी",
-  spec4Val: "ठंडी व सूखी जगह रखें • गर्भवती/स्तनपान कराने वाली महिलाएं सेवन न करें",
-  offerTitle: "स्पेशल कॉम्बो ऑफर – सीमित समय के लिए",
-  offerDesc: "आज ही ऑर्डर करें JointFix (30 Capsules) — Free Delivery + Cash on Delivery उपलब्ध!",
-  comboMainName: "JointFix – Advanced Joint Support (30 Capsules)",
-  footerBrand: "AROGYAWELL HEALTHCARE",
-  footerDisclaimer: "सावधानी व अस्वीकरण (Caution & Disclaimer): गर्भवती या स्तनपान कराने वाली महिलाएं सेवन न करें। यदि आप किसी दवा पर हैं तो चिकित्सक से सलाह लें। यह डाइटरी सप्लीमेंट किसी बीमारी के निदान, उपचार या रोकथाम के लिए नहीं है। परिणाम व्यक्ति-व्यक्ति के अनुसार भिन्न हो सकते हैं। © 2026 ArogyaWell Healthcare."
-};
-
-const DEFAULT_FAQS = [
-  { q: "JointFix (30 Capsules) किस काम आता है?", a: "यह एक Advanced Joint Support Dietary Supplement है जो जोड़ों के स्वास्थ्य (Joint Health), चलने-फिरने की सहजता (Mobility) और सूजन/जकड़न को कम करने (Reduces Inflammation) में मदद करता है।" },
-  { q: "इसे दिन में कितनी बार और कैसे लेना है?", a: "बॉटल पर दिए निर्देशानुसार 1–2 कैप्सूल दिन में 2 बार (सुबह और शाम) पानी के साथ लें, या अपने चिकित्सक के निर्देशानुसार सेवन करें।" },
-  { q: "एक बॉटल में कितनी कैप्सूल होती हैं?", a: "हर सील-पैक बॉटल में 30 Capsules होती हैं। बेहतर और लंबे परिणाम के लिए 2 Bottles Combo (60 Capsules) सबसे अच्छा विकल्प है।" },
-  { q: "किन्हें इसका सेवन नहीं करना चाहिए?", a: "गर्भवती या स्तनपान कराने वाली महिलाएं इसका सेवन न करें। यदि आप पहले से कोई दवा ले रहे हैं या कोई मेडिकल कंडीशन है, तो सेवन से पहले डॉक्टर से सलाह लें। किसी भी प्रतिकूल प्रतिक्रिया की स्थिति में उपयोग बंद कर दें।" },
-  { q: "इसे स्टोर कैसे करें और डिलीवरी कैसे होगी?", a: "बॉटल को ठंडी, सूखी जगह और सीधी धूप से दूर कसकर बंद करके रखें। आपका ऑर्डर सुरक्षित सील-पैक बॉक्स में फ्री डिलीवर किया जाता है और COD व Online दोनों विकल्प उपलब्ध हैं।" }
-];
-
-let currentFaqs = DEFAULT_FAQS.map((f) => ({ ...f }));
-let imageSlotUrls = {};
 
 // ---------- Helpers ----------
 function escapeHtml(str) {
@@ -202,14 +29,6 @@ function escapeHtml(str) {
 
 function inr(num) {
   return "₹" + Number(num || 0).toLocaleString("en-IN");
-}
-
-function resolveAdminImagePath(url) {
-  if (!url) return "";
-  const s = String(url).trim();
-  if (s.startsWith("images/")) return "../" + s;
-  if (s.startsWith("https://") || s.startsWith("http://") || s.startsWith("data:image/")) return s;
-  return "";
 }
 
 function toDateObj(ts) {
@@ -237,6 +56,14 @@ function isSameISTDay(d1, d2) {
   if (!d1 || !d2) return false;
   const opts = { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" };
   return d1.toLocaleDateString("en-IN", opts) === d2.toLocaleDateString("en-IN", opts);
+}
+
+function getOrderType(o) {
+  if (o.paymentType) return o.paymentType;
+  const m = String(o.paymentMethod || "").toLowerCase();
+  if (m.includes("prepaid")) return "PREPAID";
+  if (m.includes("lead")) return "LEAD";
+  return "COD";
 }
 
 let toastTimer;
@@ -269,46 +96,10 @@ function playOrderChime() {
   } catch (_) {}
 }
 
-// Client-side image compression so uploads work 100% free on Spark plan (no Storage billing needed!)
-function compressImageFile(file, maxSize = 620, quality = 0.78) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > maxSize || height > maxSize) {
-          if (width > height) {
-            height = Math.round((height * maxSize) / width);
-            width = maxSize;
-          } else {
-            width = Math.round((width * maxSize) / height);
-            height = maxSize;
-          }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = ev.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
 // ---------- State ----------
 let allOrders = [];
-let allProducts = [];
-let allReviews = [];
 let ordersInitialLoaded = false;
-let unsubscribers = [];
+let ordersUnsub = null;
 
 // ---------- Auth UI Flow ----------
 const loginScreen = document.getElementById("loginScreen");
@@ -325,7 +116,6 @@ function normalizeAdminEmail(input) {
   return clean.includes("@") ? clean : `${clean}@${LOGIN_DOMAIN}`;
 }
 
-// Login handler
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   loginError.textContent = "";
@@ -349,35 +139,28 @@ loginForm.addEventListener("submit", async (e) => {
 
 document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
-function stopListeners() {
-  unsubscribers.forEach((fn) => fn());
-  unsubscribers = [];
+function stopListener() {
+  if (ordersUnsub) {
+    ordersUnsub();
+    ordersUnsub = null;
+  }
   ordersInitialLoaded = false;
 }
 
 onAuthStateChanged(auth, (user) => {
-  stopListeners();
+  stopListener();
   if (user) {
     loginScreen.hidden = true;
     adminApp.hidden = false;
     document.getElementById("adminEmailDisplay").textContent = user.email || "Admin";
-    startRealtimeListeners();
+    startOrdersListener();
   } else {
     adminApp.hidden = true;
     loginScreen.hidden = false;
   }
 });
 
-// ---------- Navigation & Tabs ----------
-const TAB_META = {
-  orders: ["Orders Management", "24/7 real-time customer orders from Firebase"],
-  products: ["Products Manager", "Add, edit or hide products live on the landing page"],
-  reviews: ["Reviews Manager", "Edit existing reviews or add new customer feedback"],
-  content: ["Page Content & Images", "Change any photo, headline, herb, step, spec or FAQ live"],
-  payments: ["Payments & QR", "Manage COD, UPI ID, PhonePe/GPay/Paytm QR, Bank & custom payment links"],
-  settings: ["Settings & Password", "Update live store settings and change your admin password"]
-};
-
+// ---------- Mobile Sidebar ----------
 const sidebar = document.getElementById("sidebar");
 const sbBackdrop = document.getElementById("sbBackdrop");
 
@@ -393,20 +176,6 @@ document.getElementById("menuBtn").addEventListener("click", () => {
 document.getElementById("sbClose").addEventListener("click", closeSidebar);
 sbBackdrop.addEventListener("click", closeSidebar);
 
-document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const tab = btn.dataset.tab;
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-    document.getElementById("tab-" + tab).classList.add("active");
-    document.getElementById("pageTitle").textContent = TAB_META[tab][0];
-    document.getElementById("pageSub").textContent = TAB_META[tab][1];
-    document.getElementById("ordersTopActions").hidden = tab !== "orders";
-    closeSidebar();
-  });
-});
-
 // Modal close helpers
 document.querySelectorAll("[data-close-modal]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -419,10 +188,9 @@ document.querySelectorAll(".modal").forEach((m) => {
   });
 });
 
-// ---------- Real-Time Firestore Listeners ----------
-function startRealtimeListeners() {
-  // 1. Orders listener
-  const ordersUnsub = onSnapshot(
+// ---------- Real-Time Orders Listener ----------
+function startOrdersListener() {
+  ordersUnsub = onSnapshot(
     query(collection(db, "orders"), orderBy("createdAt", "desc")),
     (snap) => {
       if (ordersInitialLoaded) {
@@ -445,98 +213,6 @@ function startRealtimeListeners() {
       showToast("Orders access error: " + err.code, "error");
     }
   );
-
-  // 2. Products listener
-  const productsUnsub = onSnapshot(
-    collection(db, "products"),
-    (snap) => {
-      allProducts = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
-      renderProducts();
-    },
-    (err) => showToast("Products sync error: " + err.code, "error")
-  );
-
-  // 3. Reviews listener
-  const reviewsUnsub = onSnapshot(
-    collection(db, "reviews"),
-    (snap) => {
-      allReviews = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99));
-      renderReviews();
-    },
-    (err) => showToast("Reviews sync error: " + err.code, "error")
-  );
-
-  // 4. Settings listener
-  const settingsUnsub = onSnapshot(doc(db, "settings", "store"), (snap) => {
-    if (snap.exists()) {
-      const s = snap.data();
-      document.getElementById("setAnnouncement").value = s.announcementText || "";
-      document.getElementById("setStock").value = s.remainingStock ?? 11;
-      document.getElementById("setWhatsapp").value = s.whatsappNumber || "";
-      document.getElementById("setWaMessage").value = s.whatsappMessage || "";
-      document.getElementById("setEmail").value = s.supportEmail || "";
-      document.getElementById("setAddress").value = s.companyAddress || "";
-    }
-  });
-
-  // 5. CMS Content (text + FAQs)
-  const contentUnsub = onSnapshot(doc(db, "settings", "content"), (snap) => {
-    const saved = snap.exists() ? snap.data() : {};
-    populateCmsInputs({ ...DEFAULT_CMS, ...saved });
-    if (Array.isArray(saved.faqs) && saved.faqs.length) {
-      currentFaqs = saved.faqs.map((f) => ({ q: f.q || "", a: f.a || "" }));
-    } else {
-      currentFaqs = DEFAULT_FAQS.map((f) => ({ ...f }));
-    }
-    renderCmsFaqs();
-  });
-
-  // 6. Individual CMS Image Slots
-  IMAGE_SLOTS.forEach((slot) => {
-    const imgUnsub = onSnapshot(doc(db, "settings", "img_" + slot.key), (snap) => {
-      if (snap.exists() && snap.data().url) {
-        imageSlotUrls[slot.key] = snap.data().url;
-      } else {
-        delete imageSlotUrls[slot.key];
-      }
-      renderCmsImages();
-    });
-    unsubscribers.push(imgUnsub);
-  });
-
-  // 7. Payment Methods & QR config
-  const paymentsUnsub = onSnapshot(doc(db, "settings", "payment"), (snap) => {
-    const p = snap.exists() ? snap.data() : {};
-    document.getElementById("payCodEnabled").checked = p.codEnabled !== false;
-    document.getElementById("payCodTitle").value = p.codTitle || "Cash on Delivery (COD)";
-    document.getElementById("payCodSub").value = p.codSub || "पार्सल मिलने पर पैसा दें";
-    document.getElementById("payPrepaidEnabled").checked = p.prepaidEnabled !== false;
-    document.getElementById("payUpiId").value = p.upiId || "";
-    document.getElementById("payUpiName").value = p.upiName || "Aaryogya Wellness";
-    document.getElementById("payQrUrl").value = p.qrUrl || "";
-    setPayQrPreview(p.qrUrl || "");
-    document.getElementById("payShowGpay").checked = p.showGpay !== false;
-    document.getElementById("payShowPhonepe").checked = p.showPhonepe !== false;
-    document.getElementById("payShowPaytm").checked = p.showPaytm !== false;
-    document.getElementById("payRequireUtr").checked = Boolean(p.requireUtr);
-    document.getElementById("payInstructions").value = p.instructions || "";
-    document.getElementById("payBankEnabled").checked = Boolean(p.bankEnabled);
-    document.getElementById("payBankHolder").value = p.bankHolder || "";
-    document.getElementById("payBankName").value = p.bankName || "";
-    document.getElementById("payBankAccount").value = p.bankAccount || "";
-    document.getElementById("payBankIfsc").value = p.bankIfsc || "";
-    document.getElementById("payCustomEnabled").checked = Boolean(p.customEnabled);
-    document.getElementById("payCustomLabel").value = p.customLabel || "";
-    document.getElementById("payCustomUrl").value = p.customUrl || "";
-    document.getElementById("payCustomNote").value = p.customNote || "";
-  });
-
-  renderCmsImages();
-  unsubscribers.push(ordersUnsub, productsUnsub, reviewsUnsub, settingsUnsub, contentUnsub, paymentsUnsub);
 }
 
 // ---------- Orders Filtering, KPIs & Rendering ----------
@@ -549,10 +225,7 @@ function getFilteredOrders() {
 
   return allOrders.filter((o) => {
     if (st !== "ALL" && o.status !== st) return false;
-    if (pay !== "ALL") {
-      const pType = o.paymentType || (String(o.paymentMethod).toLowerCase().includes("prepaid") ? "PREPAID" : String(o.paymentMethod).toLowerCase().includes("lead") ? "LEAD" : "COD");
-      if (pType !== pay) return false;
-    }
+    if (pay !== "ALL" && getOrderType(o) !== pay) return false;
     if (dt !== "ALL") {
       const od = toDateObj(o.createdAt) || toDateObj(o.createdAtClient);
       if (!od) return false;
@@ -580,6 +253,7 @@ function renderOrdersDashboard() {
   let cancelledCount = 0;
   let totalRev = 0;
   let deliveredRev = 0;
+  let leadCount = 0;
   let prepaidCount = 0;
   let codCount = 0;
 
@@ -596,8 +270,9 @@ function renderOrdersDashboard() {
 
     if (o.status !== "Cancelled" && o.status !== "RTO") totalRev += amt;
 
-    const pType = o.paymentType || (String(o.paymentMethod).toLowerCase().includes("prepaid") ? "PREPAID" : "COD");
+    const pType = getOrderType(o);
     if (pType === "PREPAID") prepaidCount++;
+    else if (pType === "LEAD") leadCount++;
     else codCount++;
   });
 
@@ -610,7 +285,7 @@ function renderOrdersDashboard() {
   document.getElementById("kpiDeliveredRev").textContent = `${inr(deliveredRev)} revenue`;
   document.getElementById("kpiCancelled").textContent = cancelledCount;
   document.getElementById("kpiRevenue").textContent = inr(totalRev);
-  document.getElementById("kpiPrepaidSplit").textContent = `${prepaidCount} prepaid • ${codCount} COD`;
+  document.getElementById("kpiSplit").textContent = `${leadCount} leads • ${codCount} COD • ${prepaidCount} prepaid`;
 
   const filtered = getFilteredOrders();
   document.getElementById("orderCountMeta").textContent =
@@ -626,7 +301,7 @@ function renderOrdersDashboard() {
 
   tbody.innerHTML = filtered
     .map((o) => {
-      const pType = o.paymentType || (String(o.paymentMethod).toLowerCase().includes("prepaid") ? "PREPAID" : String(o.paymentMethod).toLowerCase().includes("lead") ? "LEAD" : "COD");
+      const pType = getOrderType(o);
       const receivedStr = formatIST(o.createdAt || o.createdAtClient);
       const waText = encodeURIComponent(
         `नमस्ते ${o.fullName} जी,\nआपका Aaryogyawell ऑर्डर (${o.orderId}) — ${o.packLabel} (${inr(o.amount)}) हमें प्राप्त हो गया है। वर्तमान स्थिति: ${o.status}${o.trackingId ? `\nTracking ID: ${o.trackingId} (${o.courier || "Courier"})` : ""}\nधन्यवाद!`
@@ -719,10 +394,10 @@ function openOrderModal(docId) {
     <div><span>Last Updated (IST)</span><strong>${escapeHtml(formatIST(o.updatedAt || o.createdAtClient))}</strong></div>
     <div style="grid-column: 1 / -1;"><span>Full Delivery Address</span><strong>${escapeHtml(`${o.address}, ${o.city}, ${o.state} - ${o.pincode}`)}</strong></div>
     <div><span>Selected Product / Pack</span><strong>${escapeHtml(o.packLabel)} (Qty: ${escapeHtml(o.quantity || 1)})</strong></div>
-    <div><span>Amount & Payment</span><strong>${inr(o.amount)} — ${escapeHtml(o.paymentMethod)}</strong></div>
+    <div><span>Amount & Type</span><strong>${inr(o.amount)} — ${escapeHtml(o.paymentMethod)}</strong></div>
     ${o.utrNumber ? `<div><span>UTR / Transaction ID</span><strong>${escapeHtml(o.utrNumber)}</strong></div>` : ""}
     ${Array.isArray(o.items) && o.items.length ? `<div style="grid-column: 1 / -1;"><span>Cart Items</span><strong>${o.items.map((it) => `${escapeHtml(it.name)} × ${escapeHtml(it.qty)} (${inr(it.lineTotal)})`).join(" | ")}</strong></div>` : ""}
-    <div><span>Free Gift</span><strong>${escapeHtml(o.freeGift || "No")}</strong></div>
+    <div><span>Offer / Gift</span><strong>${escapeHtml(o.freeGift || "No")}</strong></div>
     <div><span>UTM Source / Campaign</span><strong>${escapeHtml([o.utmSource, o.utmCampaign].filter(Boolean).join(" / ") || "Direct")}</strong></div>
   `;
 
@@ -772,7 +447,7 @@ function buildExportRows(orders) {
     "Amount (INR)": Number(o.amount) || 0,
     "Payment Method": o.paymentMethod || "",
     "UTR / Txn ID": String(o.utrNumber || ""),
-    "Free Gift": o.freeGift || "No",
+    "Offer / Gift": o.freeGift || "No",
     "Courier": o.courier || "",
     "Tracking / AWB": o.trackingId || "",
     "Admin Notes": o.notes || "",
@@ -795,8 +470,9 @@ function downloadExcel(orders, filenamePrefix) {
     ws["!cols"] = [
       { wch: 13 }, { wch: 21 }, { wch: 21 }, { wch: 12 }, { wch: 20 },
       { wch: 13 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 10 },
-      { wch: 30 }, { wch: 9 }, { wch: 13 }, { wch: 24 }, { wch: 24 },
-      { wch: 16 }, { wch: 18 }, { wch: 28 }, { wch: 14 }, { wch: 20 }, { wch: 14 }
+      { wch: 30 }, { wch: 26 }, { wch: 9 }, { wch: 13 }, { wch: 24 },
+      { wch: 18 }, { wch: 16 }, { wch: 18 }, { wch: 20 }, { wch: 28 },
+      { wch: 14 }, { wch: 20 }, { wch: 14 }
     ];
     const wb = window.XLSX.utils.book_new();
     window.XLSX.utils.book_append_sheet(wb, ws, "Orders");
@@ -837,572 +513,3 @@ document.getElementById("exportAllXlsxBtn").addEventListener("click", () =>
 document.getElementById("exportCsvBtn").addEventListener("click", () =>
   downloadCsv(getFilteredOrders(), "aaryogya-wellness-orders")
 );
-
-// ---------- Products Manager ----------
-function renderProducts() {
-  const grid = document.getElementById("productsGrid");
-  if (!allProducts.length) {
-    grid.innerHTML = `<div class="card empty-card">No products saved in Firebase yet. Click <strong>"Load Default Packs"</strong> or <strong>"+ Add New Product"</strong>.</div>`;
-    return;
-  }
-
-  grid.innerHTML = allProducts
-    .map((p) => {
-      const img = resolveAdminImagePath(p.image) || "../images/product-bottle.jpg";
-      return `
-        <article class="entity-card ${p.active ? "" : "is-hidden"}">
-          <div class="entity-top">
-            <img class="entity-thumb" src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" />
-            <div style="flex:1;min-width:0;">
-              <h4 class="entity-title">${escapeHtml(p.name)}</h4>
-              <div class="entity-sub">${escapeHtml(p.volume || "")} • Stock: ${escapeHtml(p.stock ?? "—")} • Order #${escapeHtml(p.sortOrder ?? 10)}</div>
-              <div class="entity-price">
-                ${p.mrp ? `<s>${inr(p.mrp)}</s>` : ""} ${inr(p.price)}
-              </div>
-              <span class="entity-badge ${p.active ? "badge-active" : "badge-inactive"}">${p.active ? "LIVE" : "HIDDEN"}</span>
-            </div>
-          </div>
-          ${p.description ? `<p class="entity-text">${escapeHtml(p.description)}</p>` : ""}
-          <div class="entity-actions">
-            <button type="button" class="btn btn-outline btn-sm" data-edit-product="${escapeHtml(p.id)}">Edit</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-toggle-product="${escapeHtml(p.id)}">${p.active ? "Hide" : "Show"}</button>
-            <button type="button" class="btn btn-danger btn-sm" data-del-product="${escapeHtml(p.id)}">Delete</button>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-
-  grid.querySelectorAll("[data-edit-product]").forEach((b) => {
-    b.addEventListener("click", () => openProductModal(b.dataset.editProduct));
-  });
-  grid.querySelectorAll("[data-toggle-product]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      const p = allProducts.find((x) => x.id === b.dataset.toggleProduct);
-      if (!p) return;
-      await updateDoc(doc(db, "products", p.id), { active: !p.active, updatedAt: serverTimestamp() });
-      showToast(`${p.name} is now ${!p.active ? "LIVE" : "HIDDEN"}`, "success");
-    });
-  });
-  grid.querySelectorAll("[data-del-product]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      if (!confirm("Delete this product from the landing page?")) return;
-      await deleteDoc(doc(db, "products", b.dataset.delProduct));
-      showToast("Product deleted", "success");
-    });
-  });
-}
-
-function openProductModal(id = "") {
-  const p = id ? allProducts.find((x) => x.id === id) : null;
-  document.getElementById("pmTitle").textContent = p ? "Edit Product" : "Add New Product";
-  document.getElementById("pmId").value = p ? p.id : "";
-  document.getElementById("pmName").value = p ? p.name || "" : "";
-  document.getElementById("pmVolume").value = p ? p.volume || "" : "";
-  document.getElementById("pmLabel").value = p ? p.label || "" : "";
-  document.getElementById("pmDesc").value = p ? p.description || "" : "";
-  document.getElementById("pmMrp").value = p ? p.mrp || "" : "";
-  document.getElementById("pmPrice").value = p ? p.price || "" : "";
-  document.getElementById("pmQty").value = p ? p.quantity || 1 : 1;
-  document.getElementById("pmBadge").value = p ? p.badge || "Free Delivery + COD" : "Free Delivery + COD";
-  document.getElementById("pmStock").value = p ? p.stock ?? 50 : 50;
-  document.getElementById("pmSort").value = p ? p.sortOrder ?? 10 : allProducts.length + 1;
-  document.getElementById("pmImage").value = p ? p.image || "" : "";
-  document.getElementById("pmActive").checked = p ? p.active !== false : true;
-  document.getElementById("pmImgPreview").src =
-    resolveAdminImagePath(p?.image) || "../images/product-bottle.jpg";
-  document.getElementById("productModal").hidden = false;
-}
-
-document.getElementById("addProductBtn").addEventListener("click", () => openProductModal());
-
-document.getElementById("pmImage").addEventListener("input", (e) => {
-  document.getElementById("pmImgPreview").src =
-    resolveAdminImagePath(e.target.value) || "../images/product-bottle.jpg";
-});
-
-document.getElementById("pmFile").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const dataUrl = await compressImageFile(file);
-    document.getElementById("pmImage").value = dataUrl;
-    document.getElementById("pmImgPreview").src = dataUrl;
-    showToast("Image compressed & ready to save!", "success");
-  } catch (err) {
-    showToast("Could not process image file.", "error");
-  }
-});
-
-document.getElementById("productForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const existingId = document.getElementById("pmId").value;
-  const name = document.getElementById("pmName").value.trim();
-  const volume = document.getElementById("pmVolume").value.trim();
-  const id = existingId || "prod-" + Date.now();
-
-  const payload = {
-    name,
-    volume,
-    label: document.getElementById("pmLabel").value.trim() || `${name}${volume ? ` (${volume})` : ""}`,
-    shortLabel: `${name}${volume ? ` (${volume})` : ""}`,
-    description: document.getElementById("pmDesc").value.trim(),
-    mrp: Number(document.getElementById("pmMrp").value),
-    price: Number(document.getElementById("pmPrice").value),
-    quantity: Number(document.getElementById("pmQty").value) || 1,
-    badge: document.getElementById("pmBadge").value.trim() || "Free Delivery + COD",
-    stock: Number(document.getElementById("pmStock").value) || 0,
-    sortOrder: Number(document.getElementById("pmSort").value) || 10,
-    image: document.getElementById("pmImage").value.trim() || "images/product-bottle.jpg",
-    active: document.getElementById("pmActive").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  try {
-    await setDoc(doc(db, "products", id), payload, { merge: true });
-    document.getElementById("productModal").hidden = true;
-    showToast(`Product "${name}" saved & synced live!`, "success");
-  } catch (err) {
-    showToast("Save product failed: " + err.code, "error");
-  }
-});
-
-document.getElementById("seedProductsBtn").addEventListener("click", async () => {
-  try {
-    const batch = writeBatch(db);
-    DEFAULT_PRODUCTS.forEach((p) => {
-      batch.set(doc(db, "products", p.id), { ...p, updatedAt: serverTimestamp() }, { merge: true });
-    });
-    await batch.commit();
-    showToast("Default flagship packs loaded!", "success");
-  } catch (err) {
-    showToast("Seed failed: " + err.code, "error");
-  }
-});
-
-// ---------- Reviews Manager ----------
-function renderReviews() {
-  const grid = document.getElementById("reviewsGrid");
-  if (!allReviews.length) {
-    grid.innerHTML = `<div class="card empty-card">No reviews in Firebase yet. Click <strong>"Load Default 5 Reviews"</strong> to import and edit them, or <strong>"+ Add Review"</strong>.</div>`;
-    return;
-  }
-
-  grid.innerHTML = allReviews
-    .map((r) => {
-      const img = resolveAdminImagePath(r.photoUrl);
-      const stars = "★".repeat(Math.round(Number(r.rating) || 5));
-      return `
-        <article class="entity-card ${r.visible !== false ? "" : "is-hidden"}">
-          <div class="entity-top">
-            ${img ? `<img class="entity-thumb" src="${escapeHtml(img)}" alt="${escapeHtml(r.name)}" />` : ""}
-            <div style="flex:1;min-width:0;">
-              <h4 class="entity-title">${escapeHtml(r.name)}</h4>
-              <div class="stars">${stars}</div>
-              <div class="entity-sub">Order #${escapeHtml(r.sortOrder ?? 1)} • ${r.verified !== false ? "✔ Verified" : "Standard"}</div>
-              <span class="entity-badge ${r.visible !== false ? "badge-active" : "badge-inactive"}">${r.visible !== false ? "VISIBLE" : "HIDDEN"}</span>
-            </div>
-          </div>
-          <p class="entity-text">"${escapeHtml(r.text)}"</p>
-          <div class="entity-actions">
-            <button type="button" class="btn btn-outline btn-sm" data-edit-review="${escapeHtml(r.id)}">Edit</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-toggle-review="${escapeHtml(r.id)}">${r.visible !== false ? "Hide" : "Show"}</button>
-            <button type="button" class="btn btn-danger btn-sm" data-del-review="${escapeHtml(r.id)}">Delete</button>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-
-  grid.querySelectorAll("[data-edit-review]").forEach((b) => {
-    b.addEventListener("click", () => openReviewModal(b.dataset.editReview));
-  });
-  grid.querySelectorAll("[data-toggle-review]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      const r = allReviews.find((x) => x.id === b.dataset.toggleReview);
-      if (!r) return;
-      await updateDoc(doc(db, "reviews", r.id), { visible: r.visible === false, updatedAt: serverTimestamp() });
-      showToast(`Review visibility updated!`, "success");
-    });
-  });
-  grid.querySelectorAll("[data-del-review]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      if (!confirm("Delete this review permanently?")) return;
-      await deleteDoc(doc(db, "reviews", b.dataset.delReview));
-      showToast("Review deleted", "success");
-    });
-  });
-}
-
-function setReviewPreview(url) {
-  const prev = document.getElementById("rmImgPreview");
-  const resolved = resolveAdminImagePath(url);
-  if (resolved) {
-    prev.src = resolved;
-    prev.hidden = false;
-  } else {
-    prev.src = "";
-    prev.hidden = true;
-  }
-}
-
-function openReviewModal(id = "") {
-  const r = id ? allReviews.find((x) => x.id === id) : null;
-  document.getElementById("rmTitle").textContent = r ? "Edit Review" : "Add New Review";
-  document.getElementById("rmId").value = r ? r.id : "";
-  document.getElementById("rmName").value = r ? r.name || "" : "";
-  document.getElementById("rmRating").value = r ? String(r.rating || 5) : "5";
-  document.getElementById("rmSort").value = r ? r.sortOrder ?? 1 : allReviews.length + 1;
-  document.getElementById("rmText").value = r ? r.text || "" : "";
-  document.getElementById("rmPhoto").value = r ? r.photoUrl || "" : "";
-  document.getElementById("rmVerified").checked = r ? r.verified !== false : true;
-  document.getElementById("rmVisible").checked = r ? r.visible !== false : true;
-  setReviewPreview(r?.photoUrl || "");
-  document.getElementById("reviewModal").hidden = false;
-}
-
-document.getElementById("addReviewBtn").addEventListener("click", () => openReviewModal());
-document.getElementById("rmPhoto").addEventListener("input", (e) => setReviewPreview(e.target.value));
-document.getElementById("rmClearPhoto").addEventListener("click", () => {
-  document.getElementById("rmPhoto").value = "";
-  setReviewPreview("");
-});
-
-document.getElementById("rmFile").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const dataUrl = await compressImageFile(file);
-    document.getElementById("rmPhoto").value = dataUrl;
-    setReviewPreview(dataUrl);
-    showToast("Photo compressed & ready!", "success");
-  } catch (err) {
-    showToast("Could not process photo.", "error");
-  }
-});
-
-document.getElementById("reviewForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const existingId = document.getElementById("rmId").value;
-  const id = existingId || "review-" + Date.now();
-  const payload = {
-    name: document.getElementById("rmName").value.trim(),
-    rating: Number(document.getElementById("rmRating").value) || 5,
-    sortOrder: Number(document.getElementById("rmSort").value) || 1,
-    text: document.getElementById("rmText").value.trim(),
-    photoUrl: document.getElementById("rmPhoto").value.trim(),
-    verified: document.getElementById("rmVerified").checked,
-    visible: document.getElementById("rmVisible").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  try {
-    await setDoc(doc(db, "reviews", id), payload, { merge: true });
-    document.getElementById("reviewModal").hidden = true;
-    showToast("Review saved & synced live!", "success");
-  } catch (err) {
-    showToast("Save review failed: " + err.code, "error");
-  }
-});
-
-document.getElementById("seedReviewsBtn").addEventListener("click", async () => {
-  try {
-    const batch = writeBatch(db);
-    DEFAULT_REVIEWS.forEach((r) => {
-      batch.set(doc(db, "reviews", r.id), { ...r, updatedAt: serverTimestamp() }, { merge: true });
-    });
-    await batch.commit();
-    showToast("Default 5 reviews loaded — edit any of them!", "success");
-  } catch (err) {
-    showToast("Seed failed: " + err.code, "error");
-  }
-});
-
-// ---------- Page Content & Images CMS ----------
-function populateCmsInputs(data) {
-  document.querySelectorAll("[data-cms-input]").forEach((el) => {
-    const key = el.getAttribute("data-cms-input");
-    el.value = data[key] ?? DEFAULT_CMS[key] ?? "";
-  });
-}
-
-function renderCmsFaqs() {
-  const wrap = document.getElementById("cmsFaqList");
-  if (!wrap) return;
-  wrap.innerHTML = currentFaqs
-    .map(
-      (f, idx) => `
-      <div class="cms-faq-row" data-faq-idx="${idx}">
-        <div class="cms-faq-head">
-          <span>FAQ #${idx + 1}</span>
-          <button type="button" class="btn btn-danger btn-sm" data-del-faq="${idx}">Delete</button>
-        </div>
-        <input type="text" class="cms-img-url" data-faq-q="${idx}" value="${escapeHtml(f.q)}" placeholder="Question..." />
-        <textarea rows="2" class="cms-img-url" data-faq-a="${idx}" placeholder="Answer...">${escapeHtml(f.a)}</textarea>
-      </div>`
-    )
-    .join("");
-
-  wrap.querySelectorAll("[data-faq-q]").forEach((inp) => {
-    inp.addEventListener("input", () => { currentFaqs[Number(inp.dataset.faqQ)].q = inp.value; });
-  });
-  wrap.querySelectorAll("[data-faq-a]").forEach((inp) => {
-    inp.addEventListener("input", () => { currentFaqs[Number(inp.dataset.faqA)].a = inp.value; });
-  });
-  wrap.querySelectorAll("[data-del-faq]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      currentFaqs.splice(Number(btn.dataset.delFaq), 1);
-      renderCmsFaqs();
-    });
-  });
-}
-
-document.getElementById("addFaqRowBtn").addEventListener("click", () => {
-  currentFaqs.push({ q: "", a: "" });
-  renderCmsFaqs();
-});
-
-async function saveAllCmsContent() {
-  const payload = {
-    faqs: currentFaqs.filter((f) => f.q.trim() && f.a.trim()),
-    updatedAt: serverTimestamp()
-  };
-  document.querySelectorAll("[data-cms-input]").forEach((el) => {
-    const key = el.getAttribute("data-cms-input");
-    payload[key] = el.value.trim();
-  });
-  try {
-    await setDoc(doc(db, "settings", "content"), payload, { merge: true });
-    showToast("All page text & FAQs saved live!", "success");
-  } catch (err) {
-    showToast("Save content failed: " + err.code, "error");
-  }
-}
-
-document.getElementById("saveAllContentBtn").addEventListener("click", saveAllCmsContent);
-document.getElementById("saveAllContentBtnBottom").addEventListener("click", saveAllCmsContent);
-
-function renderCmsImages() {
-  const grid = document.getElementById("cmsImagesGrid");
-  if (!grid) return;
-  grid.innerHTML = IMAGE_SLOTS.map((slot) => {
-    const currentUrl = imageSlotUrls[slot.key] || slot.defaultUrl;
-    const preview = resolveAdminImagePath(currentUrl) || ("../" + slot.defaultUrl);
-    const isCustom = Boolean(imageSlotUrls[slot.key]);
-    return `
-      <div class="cms-img-card">
-        <div class="cms-img-top">
-          <img class="cms-img-thumb" src="${escapeHtml(preview)}" alt="${escapeHtml(slot.label)}" />
-          <div class="cms-img-meta">
-            <div class="cms-img-label">${escapeHtml(slot.label)}</div>
-            <div class="cms-img-hint">${escapeHtml(slot.hint)} ${isCustom ? "• <strong>Custom</strong>" : "• Default"}</div>
-          </div>
-        </div>
-        <input type="text" class="cms-img-url" data-slot-input="${slot.key}" value="${escapeHtml(isCustom && !currentUrl.startsWith('data:') ? currentUrl : '')}" placeholder="Paste image URL (https://...)" />
-        <div class="cms-img-actions">
-          <label class="btn btn-primary btn-sm file-btn">
-            Upload
-            <input type="file" accept="image/*" hidden data-slot-file="${slot.key}" />
-          </label>
-          <button type="button" class="btn btn-outline btn-sm" data-slot-save="${slot.key}">Save URL</button>
-          ${isCustom ? `<button type="button" class="btn btn-danger btn-sm" data-slot-reset="${slot.key}">Reset</button>` : ""}
-        </div>
-      </div>`;
-  }).join("");
-
-  grid.querySelectorAll("[data-slot-file]").forEach((input) => {
-    input.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const key = input.dataset.slotFile;
-      const meta = IMAGE_SLOTS.find((s) => s.key === key);
-      try {
-        showToast("Compressing & uploading image...", "");
-        const dataUrl = await compressImageFile(file, meta?.maxSize || 620, 0.78);
-        await setDoc(doc(db, "settings", "img_" + key), { url: dataUrl, updatedAt: serverTimestamp() });
-        showToast(`${meta?.label || "Image"} updated live!`, "success");
-      } catch (err) {
-        showToast("Image upload failed: " + (err.code || err.message), "error");
-      }
-    });
-  });
-
-  grid.querySelectorAll("[data-slot-save]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const key = btn.dataset.slotSave;
-      const inp = grid.querySelector(`[data-slot-input="${key}"]`);
-      const url = inp ? inp.value.trim() : "";
-      if (!url || (!url.startsWith("https://") && !url.startsWith("http://") && !url.startsWith("images/"))) {
-        showToast("Enter a valid https:// URL or images/ path.", "error");
-        return;
-      }
-      try {
-        await setDoc(doc(db, "settings", "img_" + key), { url, updatedAt: serverTimestamp() });
-        showToast("Image URL updated live!", "success");
-      } catch (err) {
-        showToast("Save URL failed: " + err.code, "error");
-      }
-    });
-  });
-
-  grid.querySelectorAll("[data-slot-reset]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const key = btn.dataset.slotReset;
-      try {
-        await deleteDoc(doc(db, "settings", "img_" + key));
-        showToast("Reset to default image!", "success");
-      } catch (err) {
-        showToast("Reset failed: " + err.code, "error");
-      }
-    });
-  });
-}
-
-// ---------- Change Admin Password ----------
-document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const status = document.getElementById("cpStatus");
-  const btn = document.getElementById("cpBtn");
-  const currentPass = document.getElementById("cpCurrent").value;
-  const newPass = document.getElementById("cpNew").value;
-  const confirmPass = document.getElementById("cpConfirm").value;
-
-  status.style.color = "#b91c1c";
-  status.textContent = "";
-
-  if (newPass.length < 6) {
-    status.textContent = "New password must be at least 6 characters.";
-    return;
-  }
-  if (newPass !== confirmPass) {
-    status.textContent = "New password and confirm password do not match.";
-    return;
-  }
-
-  const user = auth.currentUser;
-  if (!user || !user.email) {
-    status.textContent = "Please sign in again before changing password.";
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = "Updating...";
-  try {
-    const cred = EmailAuthProvider.credential(user.email, currentPass);
-    await reauthenticateWithCredential(user, cred);
-    await updatePassword(user, newPass);
-    document.getElementById("changePasswordForm").reset();
-    status.style.color = "#15803d";
-    status.textContent = "Password updated successfully! Use your new password next time you sign in.";
-    showToast("Password changed successfully!", "success");
-  } catch (err) {
-    console.error("Change password error:", err);
-    status.textContent =
-      err.code === "auth/invalid-credential" || err.code === "auth/wrong-password"
-        ? "Current password is incorrect."
-        : "Could not change password: " + (err.message || err.code);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Update Password";
-  }
-});
-
-// ---------- Payments & QR Manager ----------
-function setPayQrPreview(url) {
-  const prev = document.getElementById("payQrPreview");
-  const resolved = resolveAdminImagePath(url);
-  if (resolved) {
-    prev.src = resolved;
-    prev.hidden = false;
-  } else {
-    prev.src = "";
-    prev.hidden = true;
-  }
-}
-
-document.getElementById("payQrUrl").addEventListener("input", (e) => setPayQrPreview(e.target.value));
-document.getElementById("payQrClear").addEventListener("click", () => {
-  document.getElementById("payQrUrl").value = "";
-  setPayQrPreview("");
-});
-
-document.getElementById("payQrFile").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    // Keep QR code crisp and scannable (higher quality, compact PNG/JPEG)
-    const dataUrl = await compressImageFile(file, 720, 0.9);
-    document.getElementById("payQrUrl").value = dataUrl;
-    setPayQrPreview(dataUrl);
-    showToast("QR code ready — click Save Payment Methods Live!", "success");
-  } catch (err) {
-    showToast("Could not process QR image.", "error");
-  }
-});
-
-document.getElementById("paymentsForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const payload = {
-    codEnabled: document.getElementById("payCodEnabled").checked,
-    codTitle: document.getElementById("payCodTitle").value.trim() || "Cash on Delivery (COD)",
-    codSub: document.getElementById("payCodSub").value.trim() || "पार्सल मिलने पर पैसा दें",
-    prepaidEnabled: document.getElementById("payPrepaidEnabled").checked,
-    upiId: document.getElementById("payUpiId").value.trim(),
-    upiName: document.getElementById("payUpiName").value.trim() || "Aaryogya Wellness",
-    qrUrl: document.getElementById("payQrUrl").value.trim(),
-    showGpay: document.getElementById("payShowGpay").checked,
-    showPhonepe: document.getElementById("payShowPhonepe").checked,
-    showPaytm: document.getElementById("payShowPaytm").checked,
-    requireUtr: document.getElementById("payRequireUtr").checked,
-    instructions: document.getElementById("payInstructions").value.trim(),
-    bankEnabled: document.getElementById("payBankEnabled").checked,
-    bankHolder: document.getElementById("payBankHolder").value.trim(),
-    bankName: document.getElementById("payBankName").value.trim(),
-    bankAccount: document.getElementById("payBankAccount").value.trim(),
-    bankIfsc: document.getElementById("payBankIfsc").value.trim().toUpperCase(),
-    customEnabled: document.getElementById("payCustomEnabled").checked,
-    customLabel: document.getElementById("payCustomLabel").value.trim(),
-    customUrl: document.getElementById("payCustomUrl").value.trim(),
-    customNote: document.getElementById("payCustomNote").value.trim(),
-    updatedAt: serverTimestamp()
-  };
-
-  if (!payload.codEnabled && !payload.prepaidEnabled) {
-    showToast("At least one payment method (COD or Online) must be enabled.", "error");
-    return;
-  }
-
-  const btn = document.getElementById("savePaymentsBtn");
-  btn.disabled = true;
-  btn.textContent = "Saving...";
-  try {
-    await setDoc(doc(db, "settings", "payment"), payload, { merge: true });
-    showToast("Payment methods & QR updated live!", "success");
-  } catch (err) {
-    showToast("Save payment failed: " + err.code, "error");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "💾 Save Payment Methods Live";
-  }
-});
-
-// ---------- Store Settings ----------
-document.getElementById("settingsForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const payload = {
-    announcementText: document.getElementById("setAnnouncement").value.trim(),
-    remainingStock: Number(document.getElementById("setStock").value) || 11,
-    whatsappNumber: document.getElementById("setWhatsapp").value.replace(/\D/g, ""),
-    whatsappMessage: document.getElementById("setWaMessage").value.trim(),
-    supportEmail: document.getElementById("setEmail").value.trim(),
-    companyAddress: document.getElementById("setAddress").value.trim(),
-    updatedAt: serverTimestamp()
-  };
-
-  try {
-    await setDoc(doc(db, "settings", "store"), payload, { merge: true });
-    showToast("Store settings saved & updated live!", "success");
-  } catch (err) {
-    showToast("Save settings failed: " + err.code, "error");
-  }
-});
