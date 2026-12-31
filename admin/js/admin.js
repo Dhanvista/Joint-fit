@@ -667,7 +667,6 @@ function renderOrdersDashboard() {
             <div class="row-actions">
               <button type="button" class="btn btn-outline btn-sm" data-view-id="${escapeHtml(o.docId)}">Manage</button>
               <a class="btn btn-whatsapp btn-sm" href="https://wa.me/91${escapeHtml(o.phone)}?text=${waText}" target="_blank" rel="noopener">WA</a>
-              <button type="button" class="btn btn-danger btn-sm" data-del-order="${escapeHtml(o.docId)}">✕</button>
             </div>
           </td>
         </tr>
@@ -694,19 +693,6 @@ function renderOrdersDashboard() {
 
   tbody.querySelectorAll("[data-view-id]").forEach((btn) => {
     btn.addEventListener("click", () => openOrderModal(btn.dataset.viewId));
-  });
-
-  tbody.querySelectorAll("[data-del-order]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.dataset.delOrder;
-      if (!confirm(`Permanently delete order ${id}?`)) return;
-      try {
-        await deleteDoc(doc(db, "orders", id));
-        showToast(`Deleted order ${id}`, "success");
-      } catch (err) {
-        showToast("Delete failed: " + err.code, "error");
-      }
-    });
   });
 }
 
